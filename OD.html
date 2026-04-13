@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OD Request System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface2: #f0f2f8;
+    --border: #e2e6f0;
+    --accent: #4f46e5;
+    --accent-light: #ede9fe;
+    --accent2: #d97706;
+    --green: #059669;
+    --green-light: #d1fae5;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --orange: #ea580c;
+    --orange-light: #ffedd5;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --text: #111827;
+    --text-secondary: #374151;
+    --muted: #9ca3af;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,0.1), 0 4px 16px rgba(0,0,0,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-head);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LOGIN SCREEN ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    background: linear-gradient(135deg, #eef2ff 0%, #f4f6fb 50%, #faf5ff 100%);
+  }
+
+  .login-bg {
+    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+  }
+  .login-bg span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .login-bg span:nth-child(1){ width:500px;height:500px;background:#818cf8;top:-10%;left:-5%;animation-delay:0s; }
+  .login-bg span:nth-child(2){ width:400px;height:400px;background:#fbbf24;bottom:0;right:-5%;animation-delay:3s; }
+  .login-bg span:nth-child(3){ width:300px;height:300px;background:#34d399;top:40%;left:40%;animation-delay:6s; }
+
+  @keyframes drift { from{transform:translate(0,0) scale(1);} to{transform:translate(30px,20px) scale(1.1);} }
+
+  .login-card {
+    position: relative; z-index: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .login-logo {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 2rem;
+  }
+  .login-logo-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), #818cf8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; box-shadow: 0 4px 12px rgba(79,70,229,0.25);
+  }
+  .login-logo-text { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+  .login-logo-text span { color: var(--accent); }
+
+  .login-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 0.4rem; color: var(--text); }
+  .login-sub { color: var(--muted); font-family: var(--font-mono); font-size: 0.78rem; margin-bottom: 2rem; }
+
+  /* ── LOGIN FORM ── */
+  .login-form { display: flex; flex-direction: column; gap: 1rem; }
+  .login-field { display: flex; flex-direction: column; gap: 6px; }
+  .login-field label { font-size: 0.72rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 500; }
+  .login-field input, .login-field select {
+    background: var(--surface2); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 11px 14px; color: var(--text); font-family: var(--font-head); font-size: 0.92rem;
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none; width: 100%;
+  }
+  .login-field input:focus, .login-field select:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+  }
+  .login-submit-btn {
+    margin-top: 0.5rem;
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 12px; font-family: var(--font-head); font-weight: 700; font-size: 0.95rem;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.01em;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.25);
+  }
+  .login-submit-btn:hover { background: #4338ca; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79,70,229,0.35); }
+  .login-error { color: var(--red); font-size: 0.8rem; font-family: var(--font-mono); text-align: center; min-height: 1.2em; }
+
+  /* ── APP SHELL ── */
+  #app { display: none; min-height: 100vh; flex-direction: column; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .topbar-logo { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+  .topbar-logo span { color: var(--accent); }
+  .topbar-sep { width: 1px; height: 20px; background: var(--border); }
+  .topbar-role { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .badge-role {
+    padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
+  }
+  .badge-student { background: var(--accent-light); color: var(--accent); border: 1px solid #c7d2fe; }
+  .badge-ca      { background: var(--green-light); color: var(--green); border: 1px solid #6ee7b7; }
+  .badge-rd      { background: var(--orange-light); color: var(--orange); border: 1px solid #fdba74; }
+  .badge-bc      { background: var(--blue-light); color: var(--blue); border: 1px solid #93c5fd; }
+
+  .logout-btn {
+    background: var(--surface2); border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 7px 16px; cursor: pointer; font-family: var(--font-head); font-size: 0.82rem;
+    color: var(--text-secondary); font-weight: 600; transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+
+  .main { flex: 1; padding: 2.5rem 2rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+  /* ── SECTION HEADING ── */
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .sec-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; color: var(--text); }
+  .sec-title span { color: var(--accent); }
+  .sec-count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); background: var(--surface2); padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border); }
+
+  /* ── STUDENT FORM ── */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .form-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; color: var(--text); }
+  .form-card-title::before { content: ''; display: block; width: 4px; height: 18px; background: var(--accent); border-radius: 2px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label { font-size: 0.72rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 500; }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--font-head);
+    font-size: 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); background: #fff; }
+  select option { background: #fff; color: var(--text); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .submit-btn {
+    margin-top: 1.5rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.2);
+  }
+  .submit-btn:hover { background: #4338ca; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79,70,229,0.3); }
+
+  /* ── STATUS BADGE ── */
+  .status {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 20px;
+    font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+  }
+  .status::before { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status-pending_ca { background: var(--orange-light); color: var(--orange); border: 1px solid #fdba74; }
+  .status-pending_rd { background: #fef9c3; color: #b45309; border: 1px solid #fde68a; }
+  .status-pending_bc { background: var(--blue-light); color: var(--blue); border: 1px solid #93c5fd; }
+  .status-approved   { background: var(--green-light); color: var(--green); border: 1px solid #6ee7b7; }
+  .status-rejected   { background: var(--red-light); color: var(--red); border: 1px solid #fca5a5; }
+
+  /* ── REQUEST TABLE / CARDS ── */
+  .req-table { width: 100%; border-collapse: collapse; }
+  .req-table th {
+    text-align: left; padding: 11px 16px;
+    font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); border-bottom: 1.5px solid var(--border); background: var(--surface2);
+  }
+  .req-table td {
+    padding: 14px 16px; font-size: 0.88rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle; color: var(--text);
+  }
+  .req-table tr:last-child td { border-bottom: none; }
+  .req-table tr:hover td { background: #f8faff; }
+
+  .tbl-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm); }
+
+  .mono-sm { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+
+  .action-row { display: flex; gap: 8px; }
+  .btn-approve, .btn-reject {
+    padding: 6px 14px; border-radius: 7px; border: none;
+    font-family: var(--font-head); font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn-approve { background: var(--green-light); color: var(--green); border: 1.5px solid #6ee7b7; }
+  .btn-approve:hover { background: var(--green); color: #fff; box-shadow: 0 2px 8px rgba(5,150,105,0.2); }
+  .btn-reject { background: var(--red-light); color: var(--red); border: 1.5px solid #fca5a5; }
+  .btn-reject:hover { background: var(--red); color: #fff; box-shadow: 0 2px 8px rgba(220,38,38,0.2); }
+
+  /* ── EMPTY STATE ── */
+  .empty { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+  .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+  .empty p { font-family: var(--font-mono); font-size: 0.8rem; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 999;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 12px 20px;
+    font-size: 0.85rem; font-family: var(--font-mono);
+    opacity: 0; transform: translateY(10px);
+    transition: all 0.3s ease; pointer-events: none;
+    max-width: 320px; box-shadow: var(--shadow-md); color: var(--text);
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.success { border-color: #6ee7b7; background: var(--green-light); color: var(--green); }
+  #toast.error   { border-color: #fca5a5; background: var(--red-light); color: var(--red); }
+  #toast.info    { border-color: #c7d2fe; background: var(--accent-light); color: var(--accent); }
+
+  /* ── PIPELINE INDICATOR ── */
+  .pipeline {
+    display: flex; align-items: center; gap: 0; margin-bottom: 2rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 0.85rem 1.5rem; overflow-x: auto; box-shadow: var(--shadow-sm);
+  }
+  .pipe-step {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 7px;
+    font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); white-space: nowrap;
+  }
+  .pipe-step.active { color: var(--accent); background: var(--accent-light); font-weight: 600; }
+  .pipe-arrow { color: var(--border); font-size: 1.1rem; margin: 0 2px; }
+
+  /* ── STUDENT MY REQUESTS ── */
+  .my-req-card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 1.2rem 1.5rem; margin-bottom: 10px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: var(--shadow-sm);
+  }
+  .my-req-card:hover { border-color: #c7d2fe; box-shadow: var(--shadow-md); }
+  .my-req-info { flex: 1; }
+  .my-req-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; color: var(--text); }
+  .my-req-meta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .meta-chip { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+  .reject-reason-box {
+    margin-top: 8px; padding: 7px 12px; background: var(--red-light);
+    border: 1px solid #fca5a5; border-radius: 7px;
+    font-family: var(--font-mono); font-size: 0.72rem; color: var(--red);
+  }
+  .reject-reason-box strong { font-weight: 700; }
+
+  /* ── REJECT MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 200;
+    display: flex; align-items: center; justify-content: center; padding: 2rem;
+    backdrop-filter: blur(2px);
+  }
+  .modal {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px;
+    padding: 2rem; max-width: 440px; width: 100%; box-shadow: var(--shadow-lg);
+  }
+  .modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.4rem; color: var(--text); }
+  .modal-sub { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); margin-bottom: 1.2rem; }
+  .modal textarea {
+    width: 100%; min-height: 100px; margin-bottom: 1rem;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; font-family: var(--font-head); font-size: 0.9rem;
+    color: var(--text); background: var(--surface2); outline: none; resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .modal textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-cancel {
+    background: var(--surface2); border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 9px 18px; font-family: var(--font-head); font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; color: var(--text-secondary); transition: all 0.15s;
+  }
+  .modal-cancel:hover { background: var(--border); }
+  .modal-confirm-reject {
+    background: var(--red); color: #fff; border: none; border-radius: 8px;
+    padding: 9px 20px; font-family: var(--font-head); font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; box-shadow: 0 2px 8px rgba(220,38,38,0.25);
+  }
+  .modal-confirm-reject:hover { background: #b91c1c; }
+
+  /* ── SUMMARY CARDS ── */
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    margin-bottom: 2rem;
+  }
+  .summary-card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 1.2rem 1.4rem; box-shadow: var(--shadow-sm);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .summary-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
+  }
+  .summary-icon.total    { background: var(--accent-light); }
+  .summary-icon.approved { background: var(--green-light); }
+  .summary-icon.pending  { background: var(--orange-light); }
+  .summary-icon.rejected { background: var(--red-light); }
+  .summary-val { font-size: 1.6rem; font-weight: 800; line-height: 1; color: var(--text); }
+  .summary-lbl { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-top: 3px; }
+
+  /* ── STUDENT NAME PREVIEW ── */
+  .name-preview {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-light); border: 1px solid #c7d2fe;
+    border-radius: 20px; padding: 3px 12px;
+    font-size: 0.82rem; font-weight: 700; color: var(--accent);
+    margin-left: 10px; vertical-align: middle; transition: all 0.2s;
+  }
+
+  /* ── OD ID PREVIEW in form ── */
+  .od-id-preview {
+    background: var(--surface2); border: 1.5px dashed var(--border); border-radius: 8px;
+    padding: 10px 14px; font-family: var(--font-mono); font-size: 0.82rem;
+    color: var(--muted); letter-spacing: 0.04em;
+  }
+  .od-id-preview strong { color: var(--accent); font-weight: 700; }
+
+  /* ── STATUS TIMELINE ── */
+  .timeline {
+    margin-top: 10px; padding: 12px 14px;
+    background: var(--surface2); border-radius: 10px; border: 1px solid var(--border);
+  }
+  .timeline-title {
+    font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; font-weight: 600;
+  }
+  .timeline-steps { display: flex; align-items: center; gap: 0; }
+  .tl-step {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1;
+  }
+  .tl-dot {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border);
+    background: var(--surface); display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; transition: all 0.3s; flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .tl-dot.done   { background: var(--green); border-color: var(--green); color: #fff; }
+  .tl-dot.active { background: var(--accent); border-color: var(--accent); color: #fff; animation: pulse-dot 1.5s ease-in-out infinite; }
+  .tl-dot.rejected { background: var(--red); border-color: var(--red); color: #fff; }
+  @keyframes pulse-dot { 0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,0.4);} 50%{box-shadow:0 0 0 5px rgba(79,70,229,0);} }
+  .tl-label {
+    font-family: var(--font-mono); font-size: 0.58rem; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--muted); text-align: center; white-space: nowrap;
+  }
+  .tl-label.done   { color: var(--green); font-weight: 700; }
+  .tl-label.active { color: var(--accent); font-weight: 700; }
+  .tl-label.rejected { color: var(--red); font-weight: 700; }
+  .tl-connector {
+    flex: 1; height: 2px; background: var(--border); margin: 0 -1px; margin-bottom: 18px;
+    transition: background 0.3s;
+  }
+  .tl-connector.done     { background: var(--green); }
+  .tl-connector.rejected { background: var(--red); }
+
+  /* ── OD STUDENTS LIST MODAL ── */
+  .od-list-modal {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 22px;
+    width: 100%; max-width: 900px; max-height: 88vh;
+    display: flex; flex-direction: column;
+    box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .od-list-header { padding: 1.6rem 2rem 0; flex-shrink: 0; }
+  .od-list-header-top {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem;
+  }
+  .od-list-title { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+  .od-list-close {
+    background: var(--surface2); border: 1.5px solid var(--border); border-radius: 8px;
+    width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1rem; color: var(--muted); transition: all 0.15s; flex-shrink: 0;
+  }
+  .od-list-close:hover { background: var(--red-light); border-color: #fca5a5; color: var(--red); }
+
+  /* stat strip */
+  .od-stat-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.2rem; }
+  .od-stat-card {
+    background: var(--surface2); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 0.9rem 1.1rem; text-align: center; cursor: pointer; transition: all 0.18s;
+  }
+  .od-stat-card:hover { border-color: #c7d2fe; box-shadow: var(--shadow-sm); }
+  .od-stat-card.active { background: var(--accent-light); border-color: #c7d2fe; box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+  .od-stat-num { font-size: 1.8rem; font-weight: 800; color: var(--text); line-height: 1; }
+  .od-stat-card.active .od-stat-num { color: var(--accent); }
+  .od-stat-label { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-top: 4px; }
+  .od-stat-card.active .od-stat-label { color: var(--accent); }
+
+  /* list body */
+  .od-list-body { flex: 1; overflow-y: auto; padding: 0 2rem 1.6rem; }
+  .od-list-section-label {
+    font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted); font-weight: 600;
+    margin: 1rem 0 0.65rem; display: flex; align-items: center; gap: 8px;
+  }
+  .od-list-section-label::before { content:''; display:block; width:3px; height:14px; background:var(--accent); border-radius:2px; }
+
+  .od-student-row {
+    display: grid; grid-template-columns: 2fr 1.1fr 1.3fr 0.85fr 1fr 1fr;
+    gap: 0; align-items: center; padding: 11px 14px; border-radius: 10px;
+    margin-bottom: 6px; background: var(--surface2); border: 1px solid var(--border); transition: border-color 0.15s;
+  }
+  .od-student-row:hover { border-color: #c7d2fe; background: #f8f9ff; }
+  .od-student-row-head { background: transparent; border: none; padding: 4px 14px 6px; margin-bottom: 2px; cursor: default; }
+  .od-student-row-head:hover { background: transparent; border-color: transparent; }
+  .od-col { font-size: 0.83rem; color: var(--text); }
+  .od-col-head { font-family: var(--font-mono); font-size: 0.63rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+  .od-col-name { font-weight: 700; }
+  .od-col-id   { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+
+  .od-empty { text-align: center; padding: 3rem 1rem; color: var(--muted); font-family: var(--font-mono); font-size: 0.8rem; }
+  .od-empty-icon { font-size: 2.4rem; margin-bottom: 0.6rem; opacity: 0.4; }
+
+  /* trigger button */
+  .btn-od-list {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 7px 16px; font-family: var(--font-head); font-size: 0.82rem;
+    font-weight: 700; color: var(--text-secondary); cursor: pointer;
+    transition: all 0.18s; box-shadow: var(--shadow-sm);
+  }
+  .btn-od-list:hover { background: var(--accent-light); border-color: #c7d2fe; color: var(--accent); }
+
+  /* ── DAILY OD COUNT BAR ── */
+  .daily-od-wrap {
+    margin-bottom: 1.5rem;
+  }
+  .daily-od-title {
+    font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .daily-od-title::before { content: ''; display: block; width: 3px; height: 14px; background: var(--blue); border-radius: 2px; }
+  .daily-od-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .daily-od-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 8px 14px; box-shadow: var(--shadow-sm); transition: border-color 0.15s;
+  }
+  .daily-od-chip:hover { border-color: #93c5fd; }
+  .daily-od-date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; }
+  .daily-od-count {
+    background: var(--blue-light); color: var(--blue); border: 1px solid #93c5fd;
+    border-radius: 20px; padding: 2px 10px;
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+    min-width: 28px; text-align: center;
+  }
+  .daily-od-count.high { background: var(--orange-light); color: var(--orange); border-color: #fdba74; }
+
+  /* ── CA CLASS FILTER BANNER ── */
+  .class-banner {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--accent-light); border: 1.5px solid #c7d2fe; border-radius: 12px;
+    padding: 10px 16px; margin-bottom: 1.5rem;
+    font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent);
+  }
+  .class-banner strong { font-weight: 700; }
+  .class-banner-icon { font-size: 1rem; }
+
+  /* ── PARENT CONFIRM MODAL ── */
+  .parent-confirm-box {
+    background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 1.2rem;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .parent-confirm-box-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 1px; }
+  .parent-confirm-box-text { font-size: 0.88rem; color: #92400e; line-height: 1.5; }
+  .parent-confirm-box-text strong { font-weight: 700; display: block; margin-bottom: 4px; color: #78350f; }
+  .parent-confirm-checkbox {
+    display: flex; align-items: center; gap: 10px; margin-top: 1rem;
+    cursor: pointer; user-select: none;
+  }
+  .parent-confirm-checkbox input[type=checkbox] {
+    width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent);
+    cursor: pointer; border-radius: 4px;
+  }
+  .parent-confirm-checkbox span { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .modal-confirm-approve {
+    background: var(--green); color: #fff; border: none; border-radius: 8px;
+    padding: 9px 20px; font-family: var(--font-head); font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; box-shadow: 0 2px 8px rgba(5,150,105,0.25);
+    opacity: 0.45; pointer-events: none;
+  }
+  .modal-confirm-approve.enabled { opacity: 1; pointer-events: auto; }
+  .modal-confirm-approve.enabled:hover { background: #047857; }
+
+  /* ── PARENT INFORMED PILL ── */
+  .parent-informed-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #f0fdf4; border: 1px solid #86efac; border-radius: 20px;
+    padding: 2px 9px; font-family: var(--font-mono); font-size: 0.65rem;
+    font-weight: 700; color: #15803d; white-space: nowrap;
+  }
+  .parent-not-informed-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #fefce8; border: 1px solid #fde047; border-radius: 20px;
+    padding: 2px 9px; font-family: var(--font-mono); font-size: 0.65rem;
+    font-weight: 700; color: #a16207; white-space: nowrap;
+  }
+
+  /* ── EVENT INFO CELL ── */
+  .event-info-cell { display: flex; flex-direction: column; gap: 3px; }
+  .event-info-name { font-weight: 700; font-size: 0.85rem; color: var(--text); }
+  .event-info-place { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+  .event-type-badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 20px;
+    font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em; width: fit-content; margin-top: 1px;
+  }
+  .event-type-badge.technical    { background: var(--blue-light); color: var(--blue); border: 1px solid #93c5fd; }
+  .event-type-badge.nontechnical { background: var(--orange-light); color: var(--orange); border: 1px solid #fdba74; }
+  .student-action-bar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .btn-action {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 22px; border-radius: 10px; border: none;
+    font-family: var(--font-head); font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.01em;
+  }
+  .btn-action-primary {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.22);
+  }
+  .btn-action-primary:hover { background: #4338ca; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79,70,229,0.32); }
+  .btn-action-secondary {
+    background: var(--surface); color: var(--accent);
+    border: 1.5px solid #c7d2fe; box-shadow: var(--shadow-sm);
+  }
+  .btn-action-secondary:hover { background: var(--accent-light); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+  /* ── TEAM BADGE on request card ── */
+  .team-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #f0fdf4; border: 1px solid #86efac; border-radius: 20px;
+    padding: 2px 9px; font-family: var(--font-mono); font-size: 0.65rem;
+    font-weight: 700; color: #15803d; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-left: 6px; vertical-align: middle;
+  }
+
+  /* ── TEAM OD MODAL ── */
+  .team-modal {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px;
+    padding: 2rem; max-width: 700px; width: 100%; box-shadow: var(--shadow-lg);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .team-modal-header { margin-bottom: 1.5rem; }
+  .team-modal-title { font-size: 1.2rem; font-weight: 800; color: var(--text); margin-bottom: 0.25rem; }
+  .team-modal-sub { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+  .team-event-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    margin-bottom: 1.5rem; padding-bottom: 1.5rem;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .member-block {
+    background: var(--surface2); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 1rem 1.2rem; margin-bottom: 10px; transition: border-color 0.2s;
+  }
+  .member-block:focus-within { border-color: #c7d2fe; }
+  .member-block-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;
+  }
+  .member-num {
+    font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--accent); font-weight: 700;
+  }
+  .member-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .member-grid .form-group label { font-size: 0.68rem; }
+  .member-grid input, .member-grid select { padding: 8px 12px; font-size: 0.85rem; background: var(--surface); }
+  .team-members-wrap { margin-bottom: 1.2rem; }
+  .team-members-label {
+    font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); font-weight: 600;
+    margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px;
+  }
+  .team-members-label::before { content:''; display:block; width:3px; height:14px; background:var(--accent); border-radius:2px; }
+  .team-submit-btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 12px 28px; font-family: var(--font-head); font-weight: 700;
+    font-size: 0.92rem; cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.22); width: 100%;
+  }
+  .team-submit-btn:hover { background: #4338ca; transform: translateY(-1px); }
+
+  /* ── LANDING PAGE ── */
+  #landing-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* full-bleed photo layer */
+  #landing-screen::before {
+    content: '';
+    position: absolute; inset: 0; z-index: 0;
+    background-image: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmKjY+NDI0PkxERExfWl98fKcBBgYGBgcGBwgIBwoLCgsKDw4MDA4PFhAREBEQFiIVGRUVGRUiHiQeHB4kHjYqJiYqNj40MjQ+TERETF9aX3x8p//CABEIAN8C0AMBIgACEQEDEQH/xAAyAAACAwEBAQAAAAAAAAAAAAAABAIDBQEGBwEAAwEBAQAAAAAAAAAAAAAAAAIDAQQF/9oADAMBAAIQAxAAAAL1PQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAApupC4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOARykR/TCjYgAAAAAAAAAAAAAAAAAAAAAAAAFYWFIbcUcBgXvDoBgAAAAAAABTdSFwAAAAABxIHOYYU3DElm7PcXpm2V2bMAAAAAAAAAAAAAAAAAAAAAACAdyKvN7RhNaVFe9L4vV1fbT8l6KWtgZgAAAAAAAAAAAAAAcpC7qNG7q8yqwdybuZXvaG9nVQXaQdTryvoLPON7HY5hXC7Ao2ugAAAFN1IXHj/U7l/O0YVLyveeXTanXG55scprVpTRNPO5ANXi2mCdt/A5asjp6HuPsToAZoAAAAAAAAAAAAC4SxruMYjmhDo5sfP2VOhUfS5Wtixpbs56Gnmdh1awg+uAAAAAAAAAAAAVZmus8qbWImLpuL158Rgp2tk2OyZSjSo0UaGrx5oqNIsI22zvW4szOoBjgAFN1IfOvoGbr7l0UQV1dhdpZtF8OqFNN8NOOqX817CAuzeXYeVlldkuiGZp5lpM6fnHEfXMmpH2ym7GADQAAAAIGTEOGPZVsCsIFN4NR50MvL0szr5z0XnfQsjMLVeLrmwm5jYOshOb+pMiWT1DLkbpgYwABTcuZRymbJO5N3UujLiUWpvpvyZyzvGenrs5Uz+aPASahfeHb1mkI3U3S6EuS4ZZo5+glQAYpupC4OGI8OtNum5cTOhedE17LZJSqyXI9Kw0Pzl8O7O+dds715mpm2jnbGXqqxlauWrbTGZeK5BasNCeA/r6AsKjNEVtOhxad5LmVXouo6ea/sZ42Tm6Wf1Rj6LE2tRpZlXk6YuqOY2PyfEbY7wResLum2VXZO5oczxpaEVIaWEepQbSkZpRzomtVxseKcHzdSvuqn1crsnlKpzK8NbVJmTYyKx34rXLttykwYnnZTHrK1Wp1zesypzU1TqWhffJpLjHQXg3SnRVKNid0+WlfJppcpbEuOcfVYOphU/guTrqZTudms6edq151KHeGoQ0snd0msS1N1lqbsO86qlbZ5T+06u3TROzLM3Gz9tTo50dtDX1Zqu08nZQ3XcbjdUWdfRMY2qsrnc/qbq5ZJljd3rSOdMxRRrMTqtfytVkZKqtm3KPROimetNtfJ1064XU0ZbRMDtPP3TvGnTwS1rU3UVroX0MiRWaynTclCcerOcwNPefvOQKMNQns++S9Z43KVeo8f7LOiXJcTo8g7k69eL1tNtLc2QgxhF/aUNKNLIaSvymsi7lruw8i8/PXyOAN6HM0c9sr5IpmhC++GrqaWZjVOojNoS8lRLs9r1J2VMzF2vP8Adx99V5H1ozRzE4urbj4jto+hgm/TnsbTZJXxaEymzoB3zHpzQOCK5+j59Op7T896Bkz8z0Xn1p6rvOvy52L6DMn0Yns/N+lTsqTcrHwJPTfj2+di/Kvm6tGV5jbOGPtOou7PufoQeV1sJx6s1zOcbnplEyzvap7KeLtBuBqs1L0U2Vsp04D+l2vn8pupaebl+m4UnnPoMuU0jLKbmZoZy7qupOvz1ZumG8z9LPGq5LjDUsXJR/boVW6lU67LSxs7Sy59vtmFmuPtyvN+k8118XfX+P8AYszOTr5PJ0+Ztqs9Ph3pHIystotEaTjj81/Ts52js6bQZO87wxfH2M2fTRsZ2ky313xM6BsiM+Y8YW1p0U3U3J19JlvM7GXNWFN9O7Xma2SlX3E2xZQnCsrrqbo9OE3k3rN2aM8d1nEg0/Qnm6831FHm5rbcZ816XLS6SrxV1XUvPkbObQQfz2WjR87YlfQ47+dm6rqbj89fO8Dubo5+tGM4sULbL83zOaubgvPs7yyKvQ08nezdlUKz+PPryhv4PWPRZfJTr5i71sbonxqreeE5y1O5XoyTrsSiJzvOshzvMyjgnPpbsTYZWoWL7l4Gy7zia0eqWvW9d1M07bzMK+ZqRhZs41WpazVHcNK7l2e/qSjNKkn7kXpdPnZWpTSFkoypZbbb0S84j67zJSD7G/lcnQmLXzWglodHJt1W15z+fr5zej0KWnmbLItsZWrmbq5eGo4o0/PWvPAWnpM/Qzmwj2LjOhkOT1rL0M0IdhOs48oqj3M5m3kyK5LR2bXc14N/H2spqKMZbHZL0FDK0UnOFmy0bEYxppRUbMz38rVM7zvGmvkbGDPpu1cHabJeO994VX9z2Mn5lvIey8hlq/U+a9Qt5872XZ4/lvL+f6d9J0hHz3oMoZ7E9F5xaaGhm6WpNVqFI1vrsS6cWvKsgtill6tTY7lUW6rOmU2K1ls3T2PI+hceudKQjSxTqZE9XjNzN00NzHtcanXuXt5AajSzT89PJG7xDQSylPLYjZWXtGO+M9R0eup0RNeUUfXztTOXVc5xQmrtYru76pGGrlfNS9EOVKvpNGNtdteWtPYU5uqvazm9y3p1+Y5IwWydnk+jF07pblme8avZVy1erMGMvZZBa1SjKfoR7cW8snAFKLIMdydaKuo/yeEq7q6wGV2JdHzy6vsXlPkcxzl9U8vYyCld5fDt1vQ0ZLI233LZ2jaztOsvyqaSnKjsZ3tINYt+dp4faulfnMZew5E2yPBX7RSybGQD2yj1aGY7lPGzWS04uoldQUqu46EVdjHyVG1j61ifYi0Od4CdGpnPzNXYb8um6dldIy7GArEO8xq7q2H4k63V8tLqufl9m2hnGiRytzXMdwx07BadMTjS2+o6GUoocwdTSuV0NhCN/NnVUzBemvTz9HY+Opc5zwz5Oqs61d9tHRnKzcovlcbPlbcsVar0VzWosVfrx2nKY8kodUxr31bSd+bVK+U6F1S2us83rb2MJ2VbpoZujROnBa39jwzOrqe2L9nKJOnG2DWjpI6CrLC1cunN3Ry9Eux2HceXCJnU3M55V1ayMbScR4PqZ7ufTkaol6BlymG1N5I0sV5ZTzvqPMbT0Tmdo5aGdpr7zqWMR1WYz5Prx+vdt5y+io3Puj5z0qWylfE2d3OwEK7IJ2qbOYg3L//EAAL/2gAMAwEAAgADAAAAIQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSAAAAAAAAAAAAACDSAAAAAAAAACUo1wAAAAAAAAAAAAJOITAAAAAAAADbDsmQQzHSAAADBQn4KoFoxyAAAAAAABL5LAV8CAAAAAAGUMIQ+8zRKwAALDAOGwQ4qkpTwQAABQ3XYmZwR4wdAAAGE05lSQwenp6gAATJwWli1gyYyyx9D3YhD0pDxcujEIF0AKksRWQGo5wx9pXxF6EhDwwOTWmCEZtNBMOdk9ljarwaa+EiBywkQwQ0E69GFwegYBCaR/5AASQMOo4Z1rGT4w0ggR0EYC46FNQz+JE449hyWeaQq6rQCm4YtYQn2E+lxAHLydQTSUA/Sx/UA1bwIeI08kbS54IWSKE3UeAwTnLYKozVDAwVwkEIdgnOuxor5wZwE1zUUOy84EJEsVXKezjxBILE8+DE8czAROkYoqmafi9plq/jlfR0cJxg+BR0JVg0OBBuyRZ0aWQwynWIooIxSwEcg8Q7Sor8MCLkQELQUddAq0AgJOhgCAmo0BY3NYwoAmkoi2SlhkLSin7TxxfviQAQ0hlL+jB5KsE0B8lQBnPxDfTBL1f/8QAAv/aAAwDAQACAAMAAAAQU8888888888888888888888888888888888888888888o888888888888888888888m9888888888888T/2c88888o888z5ef9888888888884XpsN88888888iuQl+jxIe388oxv2+wquCDZ788888884AmbEkMy888888Fv4oF89DWe88o+jG29Ricj8Lx+88844cXIclFk59588v5ZAAWZJnD/Gn8oxmD8TwntUxq/QUAfPmRe7EE/wC//MsU7UOnyqozaNjLeZ8P1wvCuXJB192B9V7ef2kVFlsFTue3Wu+Jr/fqww6jggVvD/tWFNZZrWVJC6Abde6fprDqrPK/yi7cAadG/Odj5PJ1cNJBgc259921TNfEvpNT3fe1FZpHHYlHaNbHZeNQmZY/ngLsxew3Ck3KkXBVV0zosTbDFuUP3oQBay13D3lSNU/wu94PkEIyzhQ3JilLWelqlPxnVpr4kcpuXvcLGc1LSPhFitaiac5cNxW8kyxBHctP8Gvo9t/ECw/r1Per4Ywd328piNc8YhE4kePaGtyv+ixGt+xZefShvvdP5kopccasbE9xx81mHrjZrgAuRMHJYlYEBS4zvgeBu+fhpyDf6X9+RMcu2UH3zb9f/8QAQxEAAQMDAQUDBwgGCwAAAAAAAgABAwQREjIFEyEiMTNCUhAUIzRicXMGIEFDU2OS8DBRcoKxwTVAYGGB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");
+    background-size: cover;
+    background-position: center 45%;
+    background-repeat: no-repeat;
+    filter: brightness(0.55) saturate(0.85);
+  }
+
+  /* warm dark gradient on top of photo */
+  #landing-screen::after {
+    content: '';
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(
+      160deg,
+      rgba(8,12,36,0.72) 0%,
+      rgba(15,20,60,0.55) 50%,
+      rgba(8,12,36,0.78) 100%
+    );
+  }
+
+  .landing-bg { display: none; }
+
+  /* glass card sitting in the centre */
+  .landing-card {
+    position: relative; z-index: 2;
+    text-align: center;
+    max-width: 680px; width: 100%;
+    padding: 3.5rem 3rem 3rem;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 28px;
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow:
+      0 8px 40px rgba(0,0,0,0.45),
+      inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+
+  /* college seal / crest circle */
+  .landing-emblem {
+    width: 76px; height: 76px; border-radius: 50%;
+    background: rgba(255,255,255,0.13);
+    border: 2px solid rgba(255,255,255,0.28);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 1.6rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  /* "MAILAM ENGINEERING COLLEGE" */
+  .landing-college {
+    font-size: 0.68rem; font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 0.26em;
+    color: #c7d2fe; font-weight: 600;
+    margin-bottom: 0.55rem;
+  }
+
+  /* "Smart OD System" */
+  .landing-title {
+    font-size: clamp(2rem, 5.5vw, 3.2rem);
+    font-weight: 800; letter-spacing: -0.04em;
+    color: #ffffff; line-height: 1.12; margin-bottom: 0;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+  .landing-title span { color: #a5b4fc; }
+
+  /* subtitle line */
+  .landing-sub {
+    font-family: var(--font-mono); font-size: 0.8rem;
+    color: rgba(255,255,255,0.55);
+    margin-top: 0.7rem; margin-bottom: 2.4rem;
+    line-height: 1.7;
+  }
+
+  /* thin accent rule */
+  .landing-divider {
+    width: 44px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, #818cf8, #4f46e5);
+    margin: 1.4rem auto;
+    opacity: 0.9;
+  }
+
+  /* Login button */
+  .landing-login-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: #fff; color: #4f46e5;
+    border: none; border-radius: 12px;
+    padding: 14px 46px;
+    font-family: var(--font-head);
+    font-weight: 800; font-size: 1rem; letter-spacing: 0.02em;
+    cursor: pointer; transition: all 0.22s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.28);
+  }
+  .landing-login-btn:hover {
+    background: #eef2ff; color: #3730a3;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+  }
+  .landing-login-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+  /* footer credit */
+  .landing-footer {
+    margin-top: 2.2rem;
+    font-family: var(--font-mono); font-size: 0.65rem;
+    color: rgba(255,255,255,0.28); letter-spacing: 0.07em;
+  }
+
+  @media (max-width: 640px) {
+    .landing-card { padding: 2.5rem 1.6rem 2rem; border-radius: 20px; }
+    .landing-title { font-size: 1.75rem; }
+    .landing-login-btn { padding: 13px 36px; font-size: 0.92rem; }
+  }
+
+  @media (max-width: 640px) {
+    .landing-title { font-size: 1.7rem; }
+    .landing-login-btn { padding: 13px 32px; font-size: 0.92rem; }
+  }
+
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .login-card { padding: 2rem 1.5rem; }
+    .main { padding: 1.5rem 1rem; }
+    .req-table { font-size: 0.8rem; }
+    .summary-grid { grid-template-columns: repeat(2,1fr); }
+    .team-event-grid, .member-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── LANDING ── -->
+<div id="landing-screen">
+  <div class="landing-bg"></div>
+  <div class="landing-card">
+
+    <div class="landing-emblem">🎓</div>
+
+    <div class="landing-college">Mailam Engineering College</div>
+
+    <div class="landing-title">Smart <span>OD</span> System</div>
+
+    <div class="landing-divider"></div>
+
+    <div class="landing-sub">
+      On-Duty Request Management &nbsp;·&nbsp; Streamlined &amp; Transparent
+    </div>
+
+    <button class="landing-login-btn" onclick="showLoginScreen()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+        <polyline points="10 17 15 12 10 7"/>
+        <line x1="15" y1="12" x2="3" y2="12"/>
+      </svg>
+      Login
+    </button>
+
+    <div class="landing-footer">© 2025 Mailam Engineering College &nbsp;·&nbsp; ODFlow</div>
+
+  </div>
+</div>
+
+<!-- ── LOGIN ── -->
+<div id="login-screen" style="display:none;">
+  <div class="login-bg">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">📋</div>
+      <div class="login-logo-text">OD<span>Flow</span></div>
+    </div>
+    <div class="login-title">Welcome Back</div>
+    <div class="login-sub">On-Duty Request Management System</div>
+    <div class="login-form">
+      <div class="login-field">
+        <label>Username</label>
+        <input id="l-username" type="text" placeholder="Enter your username" autocomplete="username" />
+      </div>
+      <div class="login-field">
+        <label>Password</label>
+        <input id="l-password" type="password" placeholder="Enter your password" autocomplete="current-password" />
+      </div>
+      <div class="login-field">
+        <label>Role</label>
+        <select id="l-role" onchange="toggleCAFields()">
+          <option value="">— Select your role —</option>
+          <option value="student">🎓 Student</option>
+          <option value="ca">👩‍🏫 Class Advisor</option>
+          <option value="rd">🔬 R&amp;D</option>
+          <option value="bc">🗂️ Batch Coordinator</option>
+        </select>
+      </div>
+      <div id="ca-fields" style="display:none; flex-direction:column; gap:1rem;">
+        <div class="login-field">
+          <label>Your Department</label>
+          <select id="l-ca-dept">
+            <option value="">Select your department</option>
+            <option>Computer Science &amp; Engineering</option>
+            <option>Electronics &amp; Communication</option>
+            <option>Mechanical Engineering</option>
+            <option>Civil Engineering</option>
+            <option>Information Technology</option>
+            <option>Electrical Engineering</option>
+            <option>Artificial Intelligence &amp; Data Science</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="login-field">
+          <label>Your Section</label>
+          <input id="l-ca-section" type="text" placeholder="e.g. A, B, C1" maxlength="10" />
+        </div>
+      </div>
+      <div class="login-error" id="login-error"></div>
+      <button class="login-submit-btn" onclick="doLogin()">Sign In →</button>
+    </div>
+    <div style="margin-top:1.2rem; padding:1rem; background:var(--surface2); border-radius:10px; border:1px solid var(--border);">
+      <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem;">Demo Credentials</div>
+      <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);line-height:1.8;">
+        Any username &amp; password <strong>admin</strong> → any role
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">OD<span>Flow</span></div>
+      <div class="topbar-sep"></div>
+      <div class="topbar-role" id="topbar-role-label"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="badge-role" id="role-badge"></div>
+      <button class="logout-btn" onclick="logout()">← Exit</button>
+    </div>
+  </div>
+
+  <div class="main" id="main-content"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════
+   STORAGE HELPERS
+═══════════════════════════════ */
+const STORE_KEY = 'odflow_requests';
+
+function getRequests() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveRequests(arr) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(arr));
+}
+
+function addRequest(req) {
+  const arr = getRequests();
+  arr.unshift(req);
+  saveRequests(arr);
+}
+
+function updateRequest(id, changes) {
+  const arr = getRequests();
+  const idx = arr.findIndex(r => r.id === id);
+  if (idx !== -1) {
+    arr[idx] = { ...arr[idx], ...changes, updatedAt: new Date().toISOString() };
+    saveRequests(arr);
+    return true;
+  }
+  return false;
+}
+
+/* ═══════════════════════════════
+   UTILS
+═══════════════════════════════ */
+function genODId(roll) {
+  // Format: OD-DEPT_INITIALS-ROLLSUFFIX-SEQUENCE e.g. OD-2025-22CS101-0042
+  const year = new Date().getFullYear();
+  const seq  = String((getRequests().length + 1)).padStart(4, '0');
+  const rollPart = (roll || 'XX').toUpperCase().replace(/\s/g,'').slice(0,8);
+  return `OD-${year}-${rollPart}-${seq}`;
+}
+
+// Legacy alias kept so any old stored requests still work
+function genId() {
+  return 'OD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2,5).toUpperCase();
+}
+
+function updateNamePreview() {
+  const val = (document.getElementById('f-name')?.value || '').trim();
+  const tag = document.getElementById('name-preview-tag');
+  const lbl = document.getElementById('name-preview-val');
+  if (!tag || !lbl) return;
+  if (val) {
+    lbl.textContent = val;
+    tag.style.display = 'inline-flex';
+  } else {
+    tag.style.display = 'none';
+  }
+}
+
+function updateODIdPreview() {
+  const roll = (document.getElementById('f-roll')?.value || '').trim();
+  const el   = document.getElementById('od-id-preview');
+  if (!el) return;
+  if (roll) {
+    const year = new Date().getFullYear();
+    const seq  = String((getRequests().length + 1)).padStart(4, '0');
+    const rollPart = roll.toUpperCase().replace(/\s/g,'').slice(0,8);
+    el.innerHTML = `<strong>OD-${year}-${rollPart}-${seq}</strong>`;
+  } else {
+    el.innerHTML = 'Will be assigned on submission';
+  }
+}
+
+function summaryCardsHTML(requests) {
+  const total    = requests.length;
+  const approved = requests.filter(r => r.status === 'Approved').length;
+  const rejected = requests.filter(r => r.status === 'Rejected').length;
+  const pending  = requests.filter(r => ['Pending_CA','Pending_RD','Pending_BC'].includes(r.status)).length;
+  if (total === 0) return '';
+  return `<div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon total">📋</div>
+      <div><div class="summary-val">${total}</div><div class="summary-lbl">Total</div></div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-icon approved">✅</div>
+      <div><div class="summary-val">${approved}</div><div class="summary-lbl">Approved</div></div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-icon pending">⏳</div>
+      <div><div class="summary-val">${pending}</div><div class="summary-lbl">Pending</div></div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-icon rejected">❌</div>
+      <div><div class="summary-val">${rejected}</div><div class="summary-lbl">Rejected</div></div>
+    </div>
+  </div>`;
+}
+
+function statusTimelineHTML(status) {
+  // Steps: Submitted → CA → R&D → BC → Done
+  const steps = [
+    { key: 'submitted', label: 'Submitted' },
+    { key: 'ca',        label: 'Class Advisor' },
+    { key: 'rd',        label: 'R&D' },
+    { key: 'bc',        label: 'Batch Coord.' },
+    { key: 'done',      label: 'Approved' },
+  ];
+  const isRejected = status === 'Rejected';
+  // Which step index is currently active/done
+  const activeIdx = {
+    Pending_CA: 1,
+    Pending_RD: 2,
+    Pending_BC: 3,
+    Approved:   4,
+    Rejected:   -1,
+  }[status] ?? 0;
+
+  let html = '<div class="timeline"><div class="timeline-title">Approval Progress</div><div class="timeline-steps">';
+  steps.forEach((s, i) => {
+    const isDone     = !isRejected && i < activeIdx;
+    const isActive   = !isRejected && i === activeIdx;
+    const isRej      = isRejected && i === activeIdx; // mark current stage as rejected
+    const dotClass   = isDone ? 'done' : isActive ? 'active' : isRej ? 'rejected' : '';
+    const lblClass   = isDone ? 'done' : isActive ? 'active' : isRej ? 'rejected' : '';
+    const dotIcon    = isDone ? '✓' : isRej ? '✗' : i + 1;
+
+    if (i > 0) {
+      const connClass = isDone ? 'done' : (isRejected && i <= activeIdx) ? 'rejected' : '';
+      html += `<div class="tl-connector ${connClass}"></div>`;
+    }
+    html += `<div class="tl-step">
+      <div class="tl-dot ${dotClass}">${dotIcon}</div>
+      <div class="tl-label ${lblClass}">${s.label}</div>
+    </div>`;
+  });
+  html += '</div></div>';
+  return html;
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+}
+
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = ''; }, 3000);
+}
+
+function statusBadge(status) {
+  const labels = {
+    Pending_CA: 'Pending CA',
+    Pending_RD: 'Pending R&D',
+    Pending_BC: 'Pending BC',
+    Approved: 'Approved',
+    Rejected: 'Rejected'
+  };
+  return `<span class="status status-${status.toLowerCase()}">${labels[status] || status}</span>`;
+}
+
+function statusLabel(status) {
+  const labels = {
+    Pending_CA: 'Pending CA',
+    Pending_RD: 'Pending R&D',
+    Pending_BC: 'Pending BC',
+    Approved: 'Approved',
+    Rejected: 'Rejected'
+  };
+  return labels[status] || status;
+}
+
+/* ═══════════════════════════════
+   AUTH
+═══════════════════════════════ */
+let currentRole = null;
+let currentUserDept = '';
+let currentUserSection = '';
+
+const roleConfig = {
+  student: { label: 'Student', badge: 'badge-student', icon: '🎓' },
+  ca:      { label: 'Class Advisor', badge: 'badge-ca', icon: '👩‍🏫' },
+  rd:      { label: 'R&D', badge: 'badge-rd', icon: '🔬' },
+  bc:      { label: 'Batch Coordinator', badge: 'badge-bc', icon: '🗂️' },
+};
+
+// Demo credentials: any username + password "admin"
+const DEMO_PASSWORD = 'admin';
+
+function toggleCAFields() {
+  const role = document.getElementById('l-role').value;
+  const box  = document.getElementById('ca-fields');
+  if (box) box.style.display = role === 'ca' ? 'flex' : 'none';
+}
+
+function doLogin() {
+  const username = document.getElementById('l-username').value.trim();
+  const password = document.getElementById('l-password').value;
+  const role     = document.getElementById('l-role').value;
+  const errEl    = document.getElementById('login-error');
+
+  if (!username) { errEl.textContent = 'Please enter a username.'; return; }
+  if (!password) { errEl.textContent = 'Please enter a password.'; return; }
+  if (!role)     { errEl.textContent = 'Please select a role.'; return; }
+  if (password !== DEMO_PASSWORD) { errEl.textContent = 'Incorrect password. (Hint: use "admin")'; return; }
+
+  if (role === 'ca') {
+    const dept    = document.getElementById('l-ca-dept').value;
+    const section = document.getElementById('l-ca-section').value.trim();
+    if (!dept)    { errEl.textContent = 'Class Advisor: please select your department.'; return; }
+    if (!section) { errEl.textContent = 'Class Advisor: please enter your section.'; return; }
+    currentUserDept    = dept;
+    currentUserSection = section.toUpperCase();
+  } else {
+    currentUserDept    = '';
+    currentUserSection = '';
+  }
+
+  errEl.textContent = '';
+  login(role);
+}
+
+// Allow pressing Enter in login fields
+document.addEventListener('DOMContentLoaded', () => {
+  ['l-username','l-password','l-role'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  });
+});
+
+function login(role) {
+  currentRole = role;
+  document.getElementById('login-screen').style.display = 'none';
+  const app = document.getElementById('app');
+  app.style.display = 'flex';
+
+  const cfg = roleConfig[role];
+  const classLabel = (role === 'ca' && currentUserDept && currentUserSection)
+    ? ` · ${currentUserDept} — Sec ${currentUserSection}`
+    : '';
+  document.getElementById('topbar-role-label').textContent = cfg.icon + ' ' + cfg.label + classLabel;
+  const badge = document.getElementById('role-badge');
+  badge.textContent = cfg.label;
+  badge.className = 'badge-role ' + cfg.badge;
+
+  renderDashboard(role);
+}
+
+function showLoginScreen() {
+  document.getElementById('landing-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function logout() {
+  currentRole = null;
+  currentUserDept = '';
+  currentUserSection = '';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('landing-screen').style.display = 'flex';
+  const u = document.getElementById('l-username'); if (u) u.value = '';
+  const p = document.getElementById('l-password'); if (p) p.value = '';
+  const r = document.getElementById('l-role'); if (r) r.value = '';
+  const e = document.getElementById('login-error'); if (e) e.textContent = '';
+  const cd = document.getElementById('l-ca-dept'); if (cd) cd.value = '';
+  const cs = document.getElementById('l-ca-section'); if (cs) cs.value = '';
+  const cf = document.getElementById('ca-fields'); if (cf) cf.style.display = 'none';
+}
+
+/* ═══════════════════════════════
+   PIPELINE BAR
+═══════════════════════════════ */
+function pipelineHTML(activeStep) {
+  const steps = [
+    { key: 'submit', label: 'Student Submit' },
+    { key: 'ca',     label: 'Class Advisor' },
+    { key: 'rd',     label: 'R&D' },
+    { key: 'bc',     label: 'Batch Coordinator' },
+    { key: 'done',   label: 'Done' },
+  ];
+  return `<div class="pipeline">` +
+    steps.map((s, i) => {
+      const cls = s.key === activeStep ? 'pipe-step active' : 'pipe-step';
+      return (i > 0 ? '<span class="pipe-arrow">›</span>' : '') +
+        `<span class="${cls}">${s.label}</span>`;
+    }).join('') +
+  `</div>`;
+}
+
+/* ═══════════════════════════════
+   RENDER DASHBOARDS
+═══════════════════════════════ */
+function renderDashboard(role) {
+  const el = document.getElementById('main-content');
+  if (role === 'student') el.innerHTML = renderStudent();
+  else if (role === 'ca')  el.innerHTML = renderApprover('ca', 'Pending_CA', 'Class Advisor Dashboard', 'ca');
+  else if (role === 'rd')  el.innerHTML = renderApprover('rd', 'Pending_RD', 'R&D Dashboard', 'rd');
+  else if (role === 'bc')  el.innerHTML = renderApprover('bc', 'Pending_BC', 'Batch Coordinator Dashboard', 'bc');
+}
+
+/* ── STUDENT ── */
+function renderStudent() {
+  const mine = getRequests();
+
+  const rows = mine.length === 0
+    ? `<div class="empty"><div class="empty-icon">📭</div><p>// No requests yet. Use the buttons above to apply.</p></div>`
+    : mine.map(r => {
+        const teamBadge = r.teamId
+          ? `<span class="team-badge">👥 Team</span>`
+          : '';
+        return `
+      <div class="my-req-card">
+        <div class="my-req-info">
+          <div class="my-req-name">${escHtml(r.name)}${teamBadge} &nbsp;·&nbsp; <span class="mono-sm">${r.id}</span></div>
+          <div class="my-req-meta">
+            <span class="meta-chip">📅 ${fmtDate(r.eventDate || r.fromDate)}</span>
+            <span class="meta-chip">🏷 ${escHtml(r.reason)}</span>
+            ${r.eventName  ? `<span class="meta-chip">🎯 ${escHtml(r.eventName)}</span>`  : ''}
+            ${r.eventPlace ? `<span class="meta-chip">📍 ${escHtml(r.eventPlace)}</span>` : ''}
+            ${r.eventType  ? `<span class="meta-chip">⚙️ ${escHtml(r.eventType)}</span>`  : ''}
+            ${r.section ? `<span class="meta-chip">🏫 Sec ${escHtml(r.section)}</span>` : ''}
+            <span class="meta-chip">🕓 ${fmtDate(r.submittedAt)} ${fmtTime(r.submittedAt)}</span>
+          </div>
+          ${statusTimelineHTML(r.status)}
+          ${r.status === 'Rejected' && r.rejectionReason
+            ? `<div class="reject-reason-box"><strong>Rejection Reason:</strong> ${escHtml(r.rejectionReason)}</div>`
+            : ''}
+        </div>
+        <div style="flex-shrink:0">${statusBadge(r.status)}</div>
+      </div>`;
+      }).join('');
+
+  const deptOptions = `
+    <option value="">Select department</option>
+    <option>Computer Science &amp; Engineering</option>
+    <option>Electronics &amp; Communication</option>
+    <option>Mechanical Engineering</option>
+    <option>Civil Engineering</option>
+    <option>Information Technology</option>
+    <option>Electrical Engineering</option>
+    <option>Artificial Intelligence &amp; Data Science</option>
+    <option>Other</option>`;
+
+  return `
+    ${pipelineHTML('submit')}
+
+    <div class="sec-head">
+      <div class="sec-title">My OD <span>Dashboard</span></div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="student-action-bar">
+      <button class="btn-action btn-action-primary" onclick="showSoloForm()">
+        ➕ Apply OD
+      </button>
+      <button class="btn-action btn-action-secondary" onclick="showTeamODModal()">
+        👥 Apply Team OD
+      </button>
+    </div>
+
+    <!-- Solo OD Form (hidden by default) -->
+    <div id="solo-form-wrap" style="display:none; margin-bottom:2rem;">
+      <div class="form-card">
+        <div class="form-card-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>New OD Request</span>
+          <button onclick="hideSoloForm()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--muted);line-height:1;" title="Close">✕</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input id="f-name" type="text" placeholder="e.g. Arjun Kumar" oninput="updateNamePreview()" />
+          </div>
+          <div class="form-group">
+            <label>Roll Number</label>
+            <input id="f-roll" type="text" placeholder="e.g. 22CS101" oninput="updateODIdPreview()" />
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <select id="f-dept">${deptOptions}</select>
+          </div>
+          <div class="form-group">
+            <label>Section</label>
+            <input id="f-section" type="text" placeholder="e.g. A, B, C1" maxlength="10" />
+          </div>
+          <div class="form-group">
+            <label>Event Date</label>
+            <input id="f-eventdate" type="date" />
+          </div>
+          <div class="form-group">
+            <label>Event Name</label>
+            <input id="f-eventname" type="text" placeholder="e.g. PPT, Project, Workshop" />
+          </div>
+          <div class="form-group">
+            <label>Event Place</label>
+            <input id="f-eventplace" type="text" placeholder="e.g. Anna University, Chennai" />
+          </div>
+          <div class="form-group">
+            <label>Event Type</label>
+            <select id="f-eventtype">
+              <option value="">Select type</option>
+              <option value="Technical">Technical</option>
+              <option value="Non Technical">Non Technical</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>OD Request ID (auto-generated)</label>
+            <div class="od-id-preview" id="od-id-preview">Will be assigned on submission</div>
+          </div>
+          <div class="form-group full">
+            <label>Additional Details <span style="font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0;">(optional)</span></label>
+            <textarea id="f-details" placeholder="Any additional information..."></textarea>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:1.5rem;">
+          <button class="submit-btn" style="margin-top:0" onclick="submitRequest()">Submit OD Request →</button>
+          <span class="name-preview" id="name-preview-tag" style="display:none">👤 <span id="name-preview-val"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <div class="sec-title">My <span>Requests</span></div>
+      <div class="sec-count">${mine.length} total</div>
+    </div>
+    ${summaryCardsHTML(mine)}
+    ${rows}
+  `;
+}
+
+function submitRequest() {
+  const name       = document.getElementById('f-name').value.trim();
+  const roll       = document.getElementById('f-roll').value.trim();
+  const dept       = document.getElementById('f-dept').value;
+  const section    = document.getElementById('f-section').value.trim();
+  const eventDate  = document.getElementById('f-eventdate').value;
+  const eventName  = document.getElementById('f-eventname').value.trim();
+  const eventPlace = document.getElementById('f-eventplace').value.trim();
+  const eventType  = document.getElementById('f-eventtype').value;
+  const details    = document.getElementById('f-details').value.trim();
+
+  if (!name || !roll || !dept || !section || !eventDate || !eventName || !eventPlace || !eventType) {
+    showToast('Please fill all required fields.', 'error'); return;
+  }
+
+  const req = {
+    id: genODId(roll), name, roll, dept, section,
+    eventDate, eventName, eventPlace, eventType, details,
+    status: 'Pending_CA',
+    submittedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    history: [{ action: 'Submitted', by: 'Student', at: new Date().toISOString() }]
+  };
+
+  addRequest(req);
+  showToast(`✓ Request ${req.id} submitted!`, 'success');
+  renderDashboard('student');
+}
+
+/* ── SOLO FORM SHOW/HIDE ── */
+function showSoloForm() {
+  const wrap = document.getElementById('solo-form-wrap');
+  if (wrap) {
+    wrap.style.display = 'block';
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function hideSoloForm() {
+  const wrap = document.getElementById('solo-form-wrap');
+  if (wrap) wrap.style.display = 'none';
+}
+
+/* ── TEAM OD MODAL ── */
+function deptSelectHTML(idSuffix) {
+  return `<select id="tm-dept-${idSuffix}">
+    <option value="">Select dept</option>
+    <option>Computer Science &amp; Engineering</option>
+    <option>Electronics &amp; Communication</option>
+    <option>Mechanical Engineering</option>
+    <option>Civil Engineering</option>
+    <option>Information Technology</option>
+    <option>Electrical Engineering</option>
+    <option>Artificial Intelligence &amp; Data Science</option>
+    <option>Other</option>
+  </select>`;
+}
+
+function memberBlockHTML(index) {
+  const num = index + 1;
+  const labels = ['1st', '2nd', '3rd', '4th'];
+  return `
+    <div class="member-block" id="member-block-${index}">
+      <div class="member-block-header">
+        <span class="member-num">Member ${num} ${index === 0 ? '· Lead' : `· ${labels[index]}`}</span>
+      </div>
+      <div class="member-grid">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input id="tm-name-${index}" type="text" placeholder="Full name" />
+        </div>
+        <div class="form-group">
+          <label>Register Number</label>
+          <input id="tm-roll-${index}" type="text" placeholder="e.g. 22CS101" />
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          ${deptSelectHTML(index)}
+        </div>
+        <div class="form-group">
+          <label>Section</label>
+          <input id="tm-section-${index}" type="text" placeholder="e.g. A" maxlength="10" />
+        </div>
+      </div>
+    </div>`;
+}
+
+function showTeamODModal() {
+  const old = document.getElementById('team-od-modal');
+  if (old) old.remove();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'team-od-modal';
+  overlay.innerHTML = `
+    <div class="team-modal">
+      <div class="team-modal-header">
+        <div class="team-modal-title">👥 Apply Team OD</div>
+        <div class="team-modal-sub">Up to 4 members · Each gets an individual OD request · Same workflow applies</div>
+      </div>
+
+      <!-- Shared event info -->
+      <div class="team-members-label" style="margin-bottom:0.6rem;">Event Details (shared for all members)</div>
+      <div class="team-event-grid">
+        <div class="form-group">
+          <label>Event / Reason</label>
+          <input id="tm-reason" type="text" placeholder="e.g. Smart India Hackathon" />
+        </div>
+        <div class="form-group">
+          <label>Event Date</label>
+          <input id="tm-eventdate" type="date" />
+        </div>
+        <div class="form-group">
+          <label>Event Name</label>
+          <input id="tm-eventname" type="text" placeholder="e.g. PPT, Project, Workshop" />
+        </div>
+        <div class="form-group">
+          <label>Event Place</label>
+          <input id="tm-eventplace" type="text" placeholder="e.g. Anna University, Chennai" />
+        </div>
+        <div class="form-group">
+          <label>Event Type</label>
+          <select id="tm-eventtype">
+            <option value="">Select type</option>
+            <option value="Technical">Technical</option>
+            <option value="Non Technical">Non Technical</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Additional Details (optional)</label>
+          <textarea id="tm-details" placeholder="e.g. National level competition at IIT Madras..." style="min-height:60px;"></textarea>
+        </div>
+      </div>
+
+      <!-- Member rows -->
+      <div class="team-members-wrap">
+        <div class="team-members-label">Team Members (minimum 2, maximum 4)</div>
+        <div id="team-members-list">
+          ${memberBlockHTML(0)}
+          ${memberBlockHTML(1)}
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px;">
+          <button onclick="addTeamMember()" id="btn-add-member"
+            style="background:var(--surface2);border:1.5px dashed var(--border);border-radius:8px;padding:8px 16px;
+                   font-family:var(--font-head);font-size:0.82rem;font-weight:600;cursor:pointer;color:var(--accent);
+                   transition:all 0.15s;" onmouseover="this.style.borderColor='#c7d2fe'" onmouseout="this.style.borderColor='var(--border)'">
+            ＋ Add Member
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="justify-content:space-between;align-items:center;">
+        <button class="modal-cancel" onclick="closeTeamODModal()">✕ Cancel</button>
+        <button class="team-submit-btn" style="width:auto;padding:11px 28px;" onclick="submitTeamOD()">
+          Submit Team OD →
+        </button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  // track member count
+  overlay._memberCount = 2;
+}
+
+function addTeamMember() {
+  const overlay = document.getElementById('team-od-modal');
+  if (!overlay) return;
+  const count = overlay._memberCount || 2;
+  if (count >= 4) { showToast('Maximum 4 team members allowed.', 'error'); return; }
+  const list = document.getElementById('team-members-list');
+  const div = document.createElement('div');
+  div.innerHTML = memberBlockHTML(count);
+  list.appendChild(div.firstElementChild);
+  overlay._memberCount = count + 1;
+  if (overlay._memberCount >= 4) {
+    document.getElementById('btn-add-member').style.display = 'none';
+  }
+}
+
+function closeTeamODModal() {
+  const m = document.getElementById('team-od-modal');
+  if (m) m.remove();
+}
+
+function submitTeamOD() {
+  const reason     = document.getElementById('tm-reason')?.value.trim();
+  const eventDate  = document.getElementById('tm-eventdate')?.value;
+  const eventName  = document.getElementById('tm-eventname')?.value.trim();
+  const eventPlace = document.getElementById('tm-eventplace')?.value.trim();
+  const eventType  = document.getElementById('tm-eventtype')?.value;
+  const details    = document.getElementById('tm-details')?.value.trim() || '';
+
+  if (!reason || !eventDate || !eventName || !eventPlace || !eventType) {
+    showToast('Please fill all Event Details fields.', 'error'); return;
+  }
+
+  const overlay = document.getElementById('team-od-modal');
+  const memberCount = overlay?._memberCount || 2;
+  const members = [];
+
+  for (let i = 0; i < memberCount; i++) {
+    const name    = document.getElementById(`tm-name-${i}`)?.value.trim();
+    const roll    = document.getElementById(`tm-roll-${i}`)?.value.trim();
+    const dept    = document.getElementById(`tm-dept-${i}`)?.value;
+    const section = document.getElementById(`tm-section-${i}`)?.value.trim();
+    if (!name || !roll || !dept || !section) {
+      showToast(`Please fill all fields for Member ${i + 1}.`, 'error'); return;
+    }
+    members.push({ name, roll, dept, section });
+  }
+
+  if (members.length < 2) {
+    showToast('Team OD requires at least 2 members.', 'error'); return;
+  }
+
+  // Generate a shared team ID so cards can be grouped
+  const teamId = 'TEAM-' + Date.now().toString(36).toUpperCase();
+  const now = new Date().toISOString();
+
+  members.forEach(m => {
+    const req = {
+      id: genODId(m.roll),
+      name: m.name, roll: m.roll, dept: m.dept, section: m.section,
+      reason, eventDate, eventName, eventPlace, eventType, details,
+      teamId,                          // links all team members together
+      teamSize: members.length,
+      status: 'Pending_CA',
+      submittedAt: now,
+      updatedAt: now,
+      history: [{ action: 'Submitted (Team OD)', by: 'Student', at: now, teamId }]
+    };
+    addRequest(req);
+  });
+
+  closeTeamODModal();
+  showToast(`✓ Team OD submitted for ${members.length} members!`, 'success');
+  renderDashboard('student');
+}
+
+/* ── EVENT INFO CELL HELPER ── */
+function eventInfoHTML(r) {
+  const typeCls  = r.eventType === 'Technical' ? 'technical' : r.eventType ? 'nontechnical' : '';
+  const typeLabel = r.eventType || '';
+  const parentBadge = r.parentInformed
+    ? `<span class="parent-informed-pill">📞 Parent Informed</span>`
+    : `<span class="parent-not-informed-pill">⏳ Parent Pending</span>`;
+  return `<div class="event-info-cell">
+    ${r.eventName  ? `<div class="event-info-name">${escHtml(r.eventName)}</div>` : ''}
+    ${r.eventPlace ? `<div class="event-info-place">📍 ${escHtml(r.eventPlace)}</div>` : ''}
+    ${typeLabel    ? `<span class="event-type-badge ${typeCls}">${escHtml(typeLabel)}</span>` : ''}
+    ${parentBadge}
+  </div>`;
+}
+
+/* ── APPROVER (CA / RD / BC) ── */
+function renderApprover(role, filterStatus, title, pipeStep) {
+  // CA: only students from same dept+section; RD/BC: all
+  const allPending = getRequests().filter(r => r.status === filterStatus);
+  let all = allPending;
+  let classBannerHTML = '';
+
+  if (role === 'ca') {
+    const dept = currentUserDept;
+    const sec  = currentUserSection.toUpperCase();
+    all = allPending.filter(r =>
+      r.dept === dept &&
+      (r.section || '').toUpperCase() === sec
+    );
+    classBannerHTML = `
+      <div class="class-banner">
+        <span class="class-banner-icon">🏫</span>
+        <span>Showing requests for: <strong>${escHtml(dept)}</strong> &nbsp;·&nbsp; Section <strong>${escHtml(sec)}</strong></span>
+        <span style="margin-left:auto;opacity:0.6">${allPending.length} total pending · ${all.length} in your class</span>
+      </div>`;
+  }
+
+  const showReject = true;
+
+  const tbody = all.length === 0
+    ? `<tr><td colspan="8"><div class="empty"><div class="empty-icon">✅</div><p>${role === 'ca' ? '// No pending requests from your class.' : '// No pending requests for your queue.'}</p></div></td></tr>`
+    : all.map(r => {
+      const tBadge = r.teamId ? ` <span class="team-badge">👥 Team</span>` : '';
+      return `
+      <tr>
+        <td><span class="mono-sm">${r.id}</span></td>
+        <td><strong>${escHtml(r.name)}</strong>${tBadge}<br/><span class="mono-sm">${escHtml(r.roll)}</span></td>
+        <td><span class="mono-sm">${escHtml(r.dept)}</span><br/><span class="mono-sm">Sec: ${escHtml(r.section || '—')}</span></td>
+        <td>${escHtml(r.reason)}</td>
+        <td>${eventInfoHTML(r)}</td>
+        <td class="mono-sm">${fmtDate(r.eventDate || r.fromDate)}</td>
+        <td>${statusBadge(r.status)}</td>
+        <td>
+          <div class="action-row">
+            <button class="btn-approve" onclick="${role === 'ca' ? `showParentConfirmModal('${r.id}')` : `approveReq('${r.id}','${role}')`}">✓ Approve</button>
+            ${showReject ? `<button class="btn-reject" onclick="rejectReq('${r.id}')">✗ Reject</button>` : ''}
+          </div>
+        </td>
+      </tr>`; }).join('');
+
+  // Processed requests
+  const done = getRequests().filter(r => {
+    if (role === 'ca') {
+      const dept = currentUserDept, sec = currentUserSection.toUpperCase();
+      return ['Pending_RD','Pending_BC','Approved','Rejected'].includes(r.status) &&
+             r.dept === dept && (r.section || '').toUpperCase() === sec;
+    }
+    if (role === 'rd') return ['Pending_BC','Approved','Rejected'].includes(r.status) && r.rejectedBy !== 'ca';
+    if (role === 'bc') return ['Approved','Rejected'].includes(r.status) && r.rejectedBy === 'bc';
+    return false;
+  });
+
+  const doneTbody = done.length === 0
+    ? `<tr><td colspan="7"><div class="empty"><div class="empty-icon">📂</div><p>// No processed requests yet.</p></div></td></tr>`
+    : done.map(r => {
+      const tBadge = r.teamId ? ` <span class="team-badge">👥 Team</span>` : '';
+      return `
+      <tr>
+        <td><span class="mono-sm">${r.id}</span></td>
+        <td><strong>${escHtml(r.name)}</strong>${tBadge}<br/><span class="mono-sm">${escHtml(r.roll)}</span></td>
+        <td>${escHtml(r.dept)}<br/><span class="mono-sm">Sec: ${escHtml(r.section || '—')}</span></td>
+        <td>${escHtml(r.reason)}</td>
+        <td>${eventInfoHTML(r)}</td>
+        <td class="mono-sm">${fmtDate(r.eventDate || r.fromDate)}</td>
+        <td>${statusBadge(r.status)}</td>
+      </tr>`; }).join('');
+
+  // Daily OD count (for RD and BC only — based on all pending requests they see)
+  const dailyCountHTML = (role === 'rd' || role === 'bc') ? buildDailyODCountHTML(all) : '';
+
+  return `
+    ${pipelineHTML(pipeStep)}
+    <div class="sec-head">
+      <div class="sec-title">${title.split(' ').slice(0,-1).join(' ')} <span>${title.split(' ').slice(-1)}</span></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn-od-list" onclick="showODStudentsList('${role}')">
+          📋 OD Students List
+        </button>
+        <div class="sec-count">${all.length} pending</div>
+      </div>
+    </div>
+    ${classBannerHTML}
+    ${dailyCountHTML}
+
+    <div class="tbl-wrap" style="margin-bottom:2rem">
+      <table class="req-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Student</th><th>Dept / Sec</th><th>Reason</th><th>Event Details</th><th>Event Date</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>${tbody}</tbody>
+      </table>
+    </div>
+
+    <div class="sec-head">
+      <div class="sec-title">Processed <span>Requests</span></div>
+      <div class="sec-count">${done.length} records</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="req-table">
+        <thead>
+          <tr><th>ID</th><th>Student</th><th>Dept / Sec</th><th>Reason</th><th>Event Details</th><th>Event Date</th><th>Status</th></tr>
+        </thead>
+        <tbody>${doneTbody}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ── DAILY OD COUNT ── */
+function buildDailyODCountHTML(requests) {
+  if (!requests.length) return '';
+  // Count requests per event date
+  const counts = {};
+  requests.forEach(r => {
+    const d = r.eventDate || r.fromDate || '';
+    if (!d) return;
+    counts[d] = (counts[d] || 0) + 1;
+  });
+  const sorted = Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0]));
+  const chips = sorted.map(([date, count]) => {
+    const highClass = count >= 5 ? ' high' : '';
+    return `<div class="daily-od-chip">
+      <span class="daily-od-date">📅 ${fmtDate(date)}</span>
+      <span class="daily-od-count${highClass}">${count} OD${count > 1 ? 's' : ''}</span>
+    </div>`;
+  }).join('');
+  return `<div class="daily-od-wrap">
+    <div class="daily-od-title">Daily OD Count (by Event Date)</div>
+    <div class="daily-od-grid">${chips}</div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════
+   OD STUDENTS LIST MODAL
+══════════════════════════════════════════ */
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+}
+function tomorrowStr() {
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+}
+
+function getODListRequests(role) {
+  const all = getRequests();
+  if (role === 'ca') {
+    const dept = currentUserDept, sec = currentUserSection.toUpperCase();
+    return all.filter(r => r.dept === dept && (r.section || '').toUpperCase() === sec);
+  }
+  return all;
+}
+
+function odStudentRowHTML(r) {
+  var tBadge = r.teamId ? '<span class="team-badge" style="font-size:0.58rem;padding:1px 7px;">Team</span>' : '';
+  var typeCls = r.eventType === 'Technical' ? 'technical' : r.eventType ? 'nontechnical' : '';
+  var typeLbl = r.eventType
+    ? '<span class="event-type-badge ' + typeCls + '" style="font-size:0.58rem;padding:1px 7px;">' + escHtml(r.eventType) + '</span>'
+    : '\u2014';
+  var eventName  = r.eventName  ? '<br><span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted)">' + escHtml(r.eventName)  + '</span>' : '';
+  var eventPlace = r.eventPlace ? '<br><span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted)">\ud83d\udccd ' + escHtml(r.eventPlace) + '</span>' : '';
+  return '<div class="od-student-row">'
+    + '<div class="od-col od-col-name">' + escHtml(r.name) + ' ' + tBadge + '<br><span class="od-col-id">' + escHtml(r.id) + '</span></div>'
+    + '<div class="od-col"><span style="font-family:var(--font-mono);font-size:0.75rem">' + escHtml(r.roll) + '</span></div>'
+    + '<div class="od-col"><span style="font-size:0.8rem">' + escHtml(r.dept) + '</span><br><span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--muted)">Sec: ' + escHtml(r.section || '\u2014') + '</span></div>'
+    + '<div class="od-col">' + typeLbl + eventName + eventPlace + '</div>'
+    + '<div class="od-col" style="font-family:var(--font-mono);font-size:0.75rem">' + fmtDate(r.eventDate || r.fromDate) + '</div>'
+    + '<div class="od-col">' + statusBadge(r.status) + '</div>'
+    + '</div>';
+}
+
+function odSectionHTML(requests, tab) {
+  var today    = todayStr();
+  var tomorrow = tomorrowStr();
+  var filtered;
+  if      (tab === 'today')    filtered = requests.filter(function(r){ return (r.eventDate||r.fromDate||'') === today; });
+  else if (tab === 'tomorrow') filtered = requests.filter(function(r){ return (r.eventDate||r.fromDate||'') === tomorrow; });
+  else                         filtered = requests.slice();
+
+  // sort by eventDate ascending
+  filtered.sort(function(a,b){
+    var da = a.eventDate||a.fromDate||'', db = b.eventDate||b.fromDate||'';
+    return da < db ? -1 : da > db ? 1 : 0;
+  });
+
+  if (!filtered.length) {
+    return '<div class="od-empty"><div class="od-empty-icon">\ud83d\udced</div>No students found for this selection.</div>';
+  }
+  var header =
+    '<div class="od-student-row od-student-row-head">'
+    + '<div class="od-col od-col-head">Student / ID</div>'
+    + '<div class="od-col od-col-head">Roll No.</div>'
+    + '<div class="od-col od-col-head">Dept / Sec</div>'
+    + '<div class="od-col od-col-head">Event / Type</div>'
+    + '<div class="od-col od-col-head">Event Date</div>'
+    + '<div class="od-col od-col-head">Status</div>'
+    + '</div>';
+  return header + filtered.map(odStudentRowHTML).join('');
+}
+
+function showODStudentsList(role) {
+  var old = document.getElementById('od-list-modal');
+  if (old) old.remove();
+
+  var requests     = getODListRequests(role);
+  var today        = todayStr();
+  var tomorrow     = tomorrowStr();
+  var countToday    = requests.filter(function(r){ return (r.eventDate||r.fromDate||'') === today; }).length;
+  var countTomorrow = requests.filter(function(r){ return (r.eventDate||r.fromDate||'') === tomorrow; }).length;
+  var countAll      = requests.length;
+  var roleLabel     = {ca:'Class Advisor', rd:'R&D', bc:'Batch Coordinator'}[role] || '';
+
+  var overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id        = 'od-list-modal';
+  overlay.style.alignItems = 'flex-start';
+  overlay.style.paddingTop = '4vh';
+
+  overlay.innerHTML = ''
+    + '<div class="od-list-modal">'
+    +   '<div class="od-list-header">'
+    +     '<div class="od-list-header-top">'
+    +       '<div class="od-list-title">\ud83d\udccb OD Students List'
+    +         '&nbsp;<span style="font-weight:400;font-size:0.8rem;color:var(--muted);font-family:var(--font-mono)">' + escHtml(roleLabel) + '</span>'
+    +       '</div>'
+    +       '<button class="od-list-close" onclick="closeODStudentsList()" title="Close">&times;</button>'
+    +     '</div>'
+    +     '<div class="od-stat-strip">'
+    +       '<div class="od-stat-card active" id="od-tab-today" onclick="switchODTab(&quot;today&quot;)">'
+    +         '<div class="od-stat-num">' + countToday + '</div>'
+    +         '<div class="od-stat-label">\ud83d\udcc5 Today&#39;s OD</div>'
+    +       '</div>'
+    +       '<div class="od-stat-card" id="od-tab-tomorrow" onclick="switchODTab(&quot;tomorrow&quot;)">'
+    +         '<div class="od-stat-num">' + countTomorrow + '</div>'
+    +         '<div class="od-stat-label">\ud83d\uddd3 Tomorrow&#39;s OD</div>'
+    +       '</div>'
+    +       '<div class="od-stat-card" id="od-tab-all" onclick="switchODTab(&quot;all&quot;)">'
+    +         '<div class="od-stat-num">' + countAll + '</div>'
+    +         '<div class="od-stat-label">\ud83d\udcc2 All OD</div>'
+    +       '</div>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div class="od-list-body" id="od-list-body">'
+    +     '<div class="od-list-section-label" id="od-section-label">Today&#39;s OD Students &mdash; ' + fmtDate(today) + '</div>'
+    +     '<div id="od-list-rows">' + odSectionHTML(requests, 'today') + '</div>'
+    +   '</div>'
+    + '</div>';
+
+  overlay._requests = requests;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) closeODStudentsList(); });
+}
+
+function switchODTab(tab) {
+  var overlay = document.getElementById('od-list-modal');
+  if (!overlay) return;
+  var requests = overlay._requests || [];
+
+  ['today','tomorrow','all'].forEach(function(t) {
+    var el = document.getElementById('od-tab-' + t);
+    if (el) el.classList.toggle('active', t === tab);
+  });
+
+  var labelEl = document.getElementById('od-section-label');
+  if (labelEl) {
+    var labels = {
+      today:    "Today&#39;s OD Students &mdash; " + fmtDate(todayStr()),
+      tomorrow: "Tomorrow&#39;s OD Students &mdash; " + fmtDate(tomorrowStr()),
+      all:      'All OD Students'
+    };
+    labelEl.innerHTML = labels[tab] || '';
+  }
+
+  var rowsEl = document.getElementById('od-list-rows');
+  if (rowsEl) rowsEl.innerHTML = odSectionHTML(requests, tab);
+}
+
+function closeODStudentsList() {
+  var m = document.getElementById('od-list-modal');
+  if (m) m.remove();
+}
+
+/* ── PARENT CONFIRMATION MODAL (CA only) ── */
+function showParentConfirmModal(id) {
+  const old = document.getElementById('parent-confirm-modal');
+  if (old) old.remove();
+
+  const req = getRequests().find(r => r.id === id);
+  if (!req) return;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'parent-confirm-modal';
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-title">Approve OD Request</div>
+      <div class="modal-sub">ID: ${escHtml(id)} &nbsp;·&nbsp; ${escHtml(req.name)} &nbsp;·&nbsp; Sec ${escHtml(req.section || '—')}</div>
+      <div class="parent-confirm-box">
+        <div class="parent-confirm-box-icon">📞</div>
+        <div class="parent-confirm-box-text">
+          <strong>Parent / Guardian Notification Required</strong>
+          Before approving this OD, you must inform the student's parent or guardian about their absence on <strong>${fmtDate(req.eventDate || req.fromDate)}</strong> for <em>${escHtml(req.reason)}</em>.
+        </div>
+      </div>
+      <label class="parent-confirm-checkbox" onclick="toggleParentCheckbox()">
+        <input type="checkbox" id="parent-informed-chk" />
+        <span>I confirm that I have informed the student's parent / guardian.</span>
+      </label>
+      <div class="modal-actions" style="margin-top:1.2rem">
+        <button class="modal-cancel" onclick="closeParentConfirmModal()">Cancel</button>
+        <button class="modal-confirm-approve" id="parent-approve-btn" onclick="confirmParentApprove('${escHtml(id)}')">✓ Approve</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+function toggleParentCheckbox() {
+  // Small delay so the click registers on the checkbox first
+  setTimeout(() => {
+    const chk = document.getElementById('parent-informed-chk');
+    const btn = document.getElementById('parent-approve-btn');
+    if (!chk || !btn) return;
+    if (chk.checked) { btn.classList.add('enabled'); }
+    else             { btn.classList.remove('enabled'); }
+  }, 10);
+}
+
+function closeParentConfirmModal() {
+  const m = document.getElementById('parent-confirm-modal');
+  if (m) m.remove();
+}
+
+function confirmParentApprove(id) {
+  const chk = document.getElementById('parent-informed-chk');
+  if (!chk?.checked) { showToast('Please confirm parent has been informed.', 'error'); return; }
+  // Store parent informed status on the request
+  updateRequest(id, {
+    parentInformed: true,
+    parentInformedAt: new Date().toISOString(),
+    parentInformedBy: document.getElementById('l-username')?.value.trim() || 'Class Advisor'
+  });
+  closeParentConfirmModal();
+  approveReq(id, 'ca');
+}
+
+const NEXT_STATUS = {
+  ca: 'Pending_RD',
+  rd: 'Pending_BC',
+  bc: 'Approved',
+};
+
+function approveReq(id, role) {
+  const next = NEXT_STATUS[role];
+  const req = getRequests().find(r => r.id === id);
+  if (!req) return;
+  req.history = req.history || [];
+  req.history.push({ action: `Approved → ${next}`, by: roleConfig[role].label, at: new Date().toISOString() });
+  updateRequest(id, { status: next, history: req.history });
+  const msg = next === 'Approved' ? `✓ Request ${id} fully Approved!` : `✓ Moved to ${statusLabel(next)}`;
+  showToast(msg, 'success');
+  renderDashboard(currentRole);
+}
+
+function rejectReq(id) {
+  showRejectModal(id);
+}
+
+function showRejectModal(id) {
+  // Remove any existing modal
+  const old = document.getElementById('reject-modal');
+  if (old) old.remove();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'reject-modal';
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-title">Reject Request</div>
+      <div class="modal-sub">ID: ${escHtml(id)} — Please provide a reason for rejection.</div>
+      <textarea id="reject-reason-input" placeholder="Enter rejection reason (required)..."></textarea>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="closeRejectModal()">Cancel</button>
+        <button class="modal-confirm-reject" onclick="confirmReject('${escHtml(id)}')">✗ Confirm Reject</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  setTimeout(() => document.getElementById('reject-reason-input')?.focus(), 50);
+}
+
+function closeRejectModal() {
+  const m = document.getElementById('reject-modal');
+  if (m) m.remove();
+}
+
+function confirmReject(id) {
+  const reason = (document.getElementById('reject-reason-input')?.value || '').trim();
+  if (!reason) { showToast('Please enter a rejection reason.', 'error'); return; }
+
+  const req = getRequests().find(r => r.id === id);
+  if (!req) return;
+  req.history = req.history || [];
+  req.history.push({ action: 'Rejected', by: roleConfig[currentRole].label, at: new Date().toISOString(), reason });
+  updateRequest(id, { status: 'Rejected', rejectionReason: reason, rejectedBy: currentRole, history: req.history });
+  closeRejectModal();
+  showToast(`✗ Request ${id} rejected.`, 'error');
+  renderDashboard(currentRole);
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
