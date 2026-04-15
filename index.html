@@ -117,7 +117,24 @@
   .login-submit-btn:hover { background: #4338ca; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79,70,229,0.35); }
   .login-error { color: var(--red); font-size: 0.8rem; font-family: var(--font-mono); text-align: center; min-height: 1.2em; }
 
-  /* ── APP SHELL ── */
+  /* ── AUTH TABS (Login / Register) ── */
+  .auth-tabs {
+    display: flex; gap: 0; margin-bottom: 1.8rem;
+    background: var(--surface2); border-radius: 10px; padding: 4px;
+    border: 1px solid var(--border);
+  }
+  .auth-tab {
+    flex: 1; padding: 8px 0; text-align: center;
+    font-family: var(--font-head); font-size: 0.85rem; font-weight: 700;
+    border-radius: 7px; border: none; cursor: pointer;
+    background: transparent; color: var(--muted); transition: all 0.18s;
+  }
+  .auth-tab.active {
+    background: var(--surface); color: var(--accent);
+    box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+  }
+  .auth-panel { display: none; }
+  .auth-panel.active { display: block; }
   #app { display: none; min-height: 100vh; flex-direction: column; }
 
   .topbar {
@@ -783,13 +800,347 @@
   }
 
 
+  /* ═══════════════════════════════════════
+     MOBILE RESPONSIVE — phones ≤ 640px
+  ═══════════════════════════════════════ */
   @media (max-width: 640px) {
+
+    /* ── TOPBAR ── */
+    .topbar {
+      padding: 8px 1rem;
+      height: auto;
+      min-height: 56px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .topbar-left { gap: 8px; flex: 1; min-width: 0; }
+    .topbar-logo { font-size: 1rem; }
+    .topbar-sep { display: none; }
+    .topbar-role {
+      font-size: 0.6rem;
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-right { gap: 6px; }
+    .badge-role { font-size: 0.6rem; padding: 3px 8px; display: none; }
+    .logout-btn { font-size: 0.75rem; padding: 6px 10px; }
+
+    /* ── MAIN CONTENT ── */
+    .main { padding: 1rem 0.75rem; }
+
+    /* ── PIPELINE ── */
+    .pipeline {
+      padding: 0.55rem 0.75rem;
+      gap: 0;
+      margin-bottom: 1rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .pipeline::-webkit-scrollbar { display: none; }
+    .pipe-step { font-size: 0.6rem; padding: 4px 7px; white-space: nowrap; }
+    .pipe-arrow { font-size: 0.85rem; margin: 0 1px; }
+
+    /* ── SECTION HEADING ── */
+    .sec-head {
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .sec-title { font-size: 1.1rem; flex: 1 1 100%; }
+    .sec-count { font-size: 0.68rem; }
+
+    /* ── SUMMARY CARDS ── */
+    .summary-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+    .summary-card { padding: 0.85rem 0.9rem; gap: 10px; }
+    .summary-icon { width: 34px; height: 34px; font-size: 0.95rem; border-radius: 8px; }
+    .summary-val { font-size: 1.25rem; }
+    .summary-lbl { font-size: 0.58rem; }
+
+    /* ── CLASS BANNER ── */
+    .class-banner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      padding: 9px 12px;
+      font-size: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    .class-banner > span:last-child { margin-left: 0 !important; font-size: 0.65rem; }
+
+    /* ── STUDENT ACTION BAR ── */
+    .student-action-bar {
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+    .btn-action { width: 100%; justify-content: center; padding: 12px 16px; font-size: 0.88rem; }
+
+    /* ── FORM CARD ── */
+    .form-card { padding: 1.25rem 1rem; margin-bottom: 1.25rem; border-radius: 12px; }
+    .form-card-title { font-size: 0.9rem; margin-bottom: 1rem; }
     .form-grid { grid-template-columns: 1fr; }
-    .login-card { padding: 2rem 1.5rem; }
-    .main { padding: 1.5rem 1rem; }
-    .req-table { font-size: 0.8rem; }
-    .summary-grid { grid-template-columns: repeat(2,1fr); }
-    .team-event-grid, .member-grid { grid-template-columns: 1fr; }
+
+    /* ── MY REQUEST CARDS (student view) ── */
+    .my-req-card {
+      flex-direction: column;
+      padding: 0.9rem;
+      gap: 0.65rem;
+    }
+    .my-req-name { font-size: 0.85rem; flex-wrap: wrap; gap: 4px; }
+    .my-req-meta { gap: 5px; }
+    .meta-chip { font-size: 0.63rem; }
+
+    /* ── STATUS TIMELINE ── */
+    .timeline { padding: 9px 10px; }
+    .tl-label { font-size: 0.5rem; }
+    .tl-dot { width: 17px; height: 17px; font-size: 0.52rem; }
+
+    /* ──────────────────────────────────────────
+       TABLE → CARD LAYOUT  (CA / RD / BC pages)
+    ────────────────────────────────────────── */
+
+    /* Allow card layout to breathe — remove clip */
+    .tbl-wrap {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      overflow: visible;
+      margin-bottom: 0;
+    }
+
+    /* Hide desktop thead */
+    .req-table thead { display: none; }
+
+    /* Make every element block */
+    .req-table,
+    .req-table tbody,
+    .req-table tr,
+    .req-table td {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* Row becomes a card */
+    .req-table tbody tr {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      padding: 12px 13px;
+      box-shadow: var(--shadow-sm);
+    }
+    .req-table tbody tr:hover { background: #f8faff; }
+
+    /* Cell layout: label + value side by side */
+    .req-table td {
+      padding: 5px 0;
+      border: none;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      border-bottom: 1px dashed var(--border);
+      min-height: 28px;
+    }
+    .req-table td:last-child {
+      border-bottom: none;
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+
+    /* Auto-label from data-label attribute */
+    .req-table td::before {
+      content: attr(data-label);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      min-width: 68px;
+      max-width: 68px;
+      flex-shrink: 0;
+      padding-top: 3px;
+      line-height: 1.3;
+    }
+
+    /* Prevent long IDs/dept names overflowing */
+    .req-table td .mono-sm,
+    .req-table td span.mono-sm { word-break: break-all; font-size: 0.72rem; }
+
+    /* Event info cell */
+    .event-info-cell { gap: 2px; }
+    .event-info-name { font-size: 0.82rem; }
+    .event-info-place { font-size: 0.68rem; }
+
+    /* Action buttons — full width stacked */
+    .action-row { flex-direction: row; flex-wrap: wrap; gap: 6px; width: 100%; }
+    .btn-approve, .btn-reject {
+      flex: 1;
+      min-width: 90px;
+      text-align: center;
+      padding: 9px 8px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* Empty state inside card */
+    .req-table td[colspan] {
+      border-bottom: none;
+      padding: 0;
+    }
+    .req-table td[colspan]::before { display: none; }
+    .req-table tr:has(td[colspan]) {
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      background: transparent;
+    }
+
+    /* ── OD STUDENTS LIST MODAL ── */
+    .od-list-modal {
+      border-radius: 16px;
+      max-height: 90vh;
+      width: calc(100vw - 2rem);
+    }
+    .od-list-header { padding: 1rem 0.9rem 0; }
+    .od-list-header-top { margin-bottom: 0.9rem; }
+    .od-list-title { font-size: 0.95rem; }
+    .od-list-close { width: 30px; height: 30px; font-size: 0.9rem; }
+
+    /* Stat strip — equal 3 cols */
+    .od-stat-strip { gap: 5px; margin-bottom: 0.9rem; }
+    .od-stat-card { padding: 0.65rem 0.4rem; border-radius: 10px; }
+    .od-stat-num { font-size: 1.35rem; }
+    .od-stat-label { font-size: 0.55rem; letter-spacing: 0.04em; }
+
+    /* List body */
+    .od-list-body { padding: 0 0.9rem 1rem; }
+
+    /* OD student rows → stack as mini-cards */
+    .od-student-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .od-student-row-head { display: none; }
+    .od-col { font-size: 0.8rem; width: 100%; }
+    .od-col-name { font-size: 0.85rem; }
+    .od-col-id { font-size: 0.68rem; }
+
+    /* ── DAILY OD COUNT BAR ── */
+    .daily-od-wrap { margin-bottom: 1rem; }
+    .daily-od-title { font-size: 0.63rem; }
+    .daily-od-grid { gap: 6px; }
+    .daily-od-chip { padding: 6px 10px; }
+    .daily-od-date { font-size: 0.68rem; }
+    .daily-od-count { font-size: 0.65rem; }
+
+    /* ── OD LIST TRIGGER BUTTON ── */
+    .btn-od-list { padding: 6px 11px; font-size: 0.73rem; }
+
+    /* ── SEC-HEAD right-side cluster (OD button + count) ── */
+    .sec-head-actions,
+    .sec-head > div[style] {
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+    }
+
+    /* ── TEAM OD MODAL ── */
+    .team-modal {
+      padding: 1.1rem 0.9rem;
+      border-radius: 16px;
+      max-height: 88vh;
+    }
+    .team-modal-title { font-size: 0.95rem; }
+    .team-modal-sub { font-size: 0.65rem; }
+    .team-event-grid { grid-template-columns: 1fr; gap: 0.7rem; margin-bottom: 1rem; padding-bottom: 1rem; }
+    .member-grid { grid-template-columns: 1fr; gap: 0.55rem; }
+    .member-block { padding: 0.8rem 0.9rem; border-radius: 10px; }
+    .member-num { font-size: 0.65rem; }
+
+    /* ── MODALS (reject / parent confirm) ── */
+    .modal-overlay { padding: 0.75rem; align-items: flex-end; }
+    .modal {
+      padding: 1.35rem 1.1rem 1.5rem;
+      border-radius: 18px 18px 12px 12px;
+      max-width: 100%;
+    }
+    .modal-title { font-size: 1rem; }
+    .modal-sub { font-size: 0.7rem; }
+    .modal-actions {
+      flex-direction: column-reverse;
+      gap: 8px;
+      margin-top: 1rem !important;
+    }
+    .modal-cancel,
+    .modal-confirm-reject,
+    .modal-confirm-approve {
+      width: 100%;
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+    }
+
+    /* Parent confirm */
+    .parent-confirm-box {
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px 12px;
+    }
+    .parent-confirm-box-text { font-size: 0.82rem; }
+    .parent-confirm-checkbox { margin-top: 0.75rem; gap: 8px; }
+    .parent-confirm-checkbox span { font-size: 0.8rem; }
+
+    /* ── REJECT REASON BOX ── */
+    .reject-reason-box { font-size: 0.66rem; padding: 6px 9px; }
+
+    /* ── STATUS BADGE ── */
+    .status { font-size: 0.6rem; padding: 3px 7px; }
+
+    /* ── TOAST ── */
+    #toast {
+      bottom: 1rem;
+      right: 0.75rem;
+      left: 0.75rem;
+      max-width: none;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    /* ── OD ID PREVIEW in form ── */
+    .od-id-preview { font-size: 0.7rem; word-break: break-all; padding: 8px 10px; }
+
+    /* ── OVERFLOW GUARDS ── */
+    body, #app { overflow-x: hidden; }
+    .mono-sm { word-break: break-word; }
+    .event-info-name, .event-info-place { word-break: break-word; }
+    input, select, textarea { font-size: 16px; } /* prevent iOS zoom */
+  }
+
+  /* ── TABLET: 641–900px — horizontal scroll for tables ── */
+  @media (min-width: 641px) and (max-width: 900px) {
+    .main { padding: 1.5rem 1.25rem; }
+    .topbar { padding: 0 1.25rem; }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .student-action-bar { flex-wrap: wrap; }
+    .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .req-table { min-width: 680px; }
+    .pipeline { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   }
 </style>
 </head>
@@ -837,56 +1188,85 @@
       <div class="login-logo-icon">📋</div>
       <div class="login-logo-text">OD<span>Flow</span></div>
     </div>
-    <div class="login-title">Welcome Back</div>
-    <div class="login-sub">On-Duty Request Management System</div>
-    <div class="login-form">
-      <div class="login-field">
-        <label>Username</label>
-        <input id="l-username" type="text" placeholder="Enter your username" autocomplete="username" />
-      </div>
-      <div class="login-field">
-        <label>Password</label>
-        <input id="l-password" type="password" placeholder="Enter your password" autocomplete="current-password" />
-      </div>
-      <div class="login-field">
-        <label>Role</label>
-        <select id="l-role" onchange="toggleCAFields()">
-          <option value="">— Select your role —</option>
-          <option value="student">🎓 Student</option>
-          <option value="ca">👩‍🏫 Class Advisor</option>
-          <option value="rd">🔬 R&amp;D</option>
-          <option value="bc">🗂️ Batch Coordinator</option>
-        </select>
-      </div>
-      <div id="ca-fields" style="display:none; flex-direction:column; gap:1rem;">
+
+    <!-- Tab switcher -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login"    onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab"        id="tab-register" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- ── LOGIN PANEL ── -->
+    <div class="auth-panel active" id="panel-login">
+      <div class="login-form">
         <div class="login-field">
-          <label>Your Department</label>
-          <select id="l-ca-dept">
-            <option value="">Select your department</option>
-            <option>Computer Science &amp; Engineering</option>
-            <option>Electronics &amp; Communication</option>
-            <option>Mechanical Engineering</option>
-            <option>Civil Engineering</option>
-            <option>Information Technology</option>
-            <option>Electrical Engineering</option>
-            <option>Artificial Intelligence &amp; Data Science</option>
-            <option>Other</option>
+          <label>Username / Register No.</label>
+          <input id="l-username" type="text" placeholder="Enter your ID or username" autocomplete="username" />
+        </div>
+        <div class="login-field">
+          <label>Password</label>
+          <input id="l-password" type="password" placeholder="Enter your password" autocomplete="current-password" />
+        </div>
+        <div class="login-field">
+          <label>Role</label>
+          <select id="l-role" onchange="toggleCAFields()">
+            <option value="">— Select your role —</option>
+            <option value="student">🎓 Student</option>
+            <option value="ca">👩‍🏫 Class Advisor</option>
+            <option value="rd">🔬 R&amp;D</option>
+            <option value="bc">🗂️ Batch Coordinator</option>
           </select>
         </div>
-        <div class="login-field">
-          <label>Your Section</label>
-          <input id="l-ca-section" type="text" placeholder="e.g. A, B, C1" maxlength="10" />
+        <div id="ca-fields" style="display:none; flex-direction:column; gap:1rem;">
+          <div class="login-field">
+            <label>Your Department</label>
+            <select id="l-ca-dept">
+              <option value="">Select your department</option>
+              <option>Computer Science &amp; Engineering</option>
+              <option>Electronics &amp; Communication</option>
+              <option>Mechanical Engineering</option>
+              <option>Civil Engineering</option>
+              <option>Information Technology</option>
+              <option>Electrical Engineering</option>
+              <option>Artificial Intelligence &amp; Data Science</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="login-field">
+            <label>Your Section</label>
+            <input id="l-ca-section" type="text" placeholder="e.g. A, B, C1" maxlength="10" />
+          </div>
         </div>
+        <div class="login-error" id="login-error"></div>
+        <button class="login-submit-btn" onclick="doLogin()">Sign In →</button>
       </div>
-      <div class="login-error" id="login-error"></div>
-      <button class="login-submit-btn" onclick="doLogin()">Sign In →</button>
-    </div>
-    <div style="margin-top:1.2rem; padding:1rem; background:var(--surface2); border-radius:10px; border:1px solid var(--border);">
-      <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem;">Demo Credentials</div>
-      <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);line-height:1.8;">
-        Any username &amp; password <strong>admin</strong> → any role
+      <div style="margin-top:1rem;text-align:center;font-family:var(--font-mono);font-size:0.72rem;color:var(--muted);">
+        No account yet? <button onclick="switchAuthTab('register')" style="background:none;border:none;cursor:pointer;color:var(--accent);font-family:var(--font-mono);font-size:0.72rem;font-weight:700;text-decoration:underline;">Register here</button>
       </div>
     </div>
+
+    <!-- ── REGISTER PANEL ── -->
+    <div class="auth-panel" id="panel-register">
+      <div class="login-form">
+        <div class="login-field">
+          <label>Username / Register No.</label>
+          <input id="r-username" type="text" placeholder="e.g. 22CS101 or staff ID" autocomplete="off" />
+        </div>
+        <div class="login-field">
+          <label>Set Password</label>
+          <input id="r-password" type="password" placeholder="Choose a password" autocomplete="new-password" />
+        </div>
+        <div class="login-field">
+          <label>Confirm Password</label>
+          <input id="r-confirm" type="password" placeholder="Repeat your password" autocomplete="new-password" />
+        </div>
+        <div class="login-error" id="register-error"></div>
+        <button class="login-submit-btn" onclick="doRegister()">Create Account →</button>
+      </div>
+      <div style="margin-top:1rem;text-align:center;font-family:var(--font-mono);font-size:0.72rem;color:var(--muted);">
+        Already registered? <button onclick="switchAuthTab('login')" style="background:none;border:none;cursor:pointer;color:var(--accent);font-family:var(--font-mono);font-size:0.72rem;font-weight:700;text-decoration:underline;">Sign in</button>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -1107,8 +1487,40 @@ const roleConfig = {
   bc:      { label: 'Batch Coordinator', badge: 'badge-bc', icon: '🗂️' },
 };
 
-// Demo credentials: any username + password "admin"
-const DEMO_PASSWORD = 'admin';
+/* ── User account store ── */
+const USER_STORE_KEY = 'odflow_users';
+
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem(USER_STORE_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function saveUser(username, password) {
+  const users = getUsers();
+  users[username.trim().toLowerCase()] = password;
+  localStorage.setItem(USER_STORE_KEY, JSON.stringify(users));
+}
+
+function checkPassword(username, password) {
+  const users = getUsers();
+  return users[username.trim().toLowerCase()] === password;
+}
+
+function userExists(username) {
+  const users = getUsers();
+  return Object.prototype.hasOwnProperty.call(users, username.trim().toLowerCase());
+}
+
+/* ── Tab switcher ── */
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active',    tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('panel-login').classList.toggle('active',    tab === 'login');
+  document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+  // clear errors
+  const le = document.getElementById('login-error');    if (le) le.textContent = '';
+  const re = document.getElementById('register-error'); if (re) re.textContent = '';
+}
 
 function toggleCAFields() {
   const role = document.getElementById('l-role').value;
@@ -1122,10 +1534,16 @@ function doLogin() {
   const role     = document.getElementById('l-role').value;
   const errEl    = document.getElementById('login-error');
 
-  if (!username) { errEl.textContent = 'Please enter a username.'; return; }
-  if (!password) { errEl.textContent = 'Please enter a password.'; return; }
+  if (!username) { errEl.textContent = 'Please enter your username or register number.'; return; }
+  if (!password) { errEl.textContent = 'Please enter your password.'; return; }
   if (!role)     { errEl.textContent = 'Please select a role.'; return; }
-  if (password !== DEMO_PASSWORD) { errEl.textContent = 'Incorrect password. (Hint: use "admin")'; return; }
+
+  if (!userExists(username)) {
+    errEl.textContent = 'Account not found. Please register first.'; return;
+  }
+  if (!checkPassword(username, password)) {
+    errEl.textContent = 'Incorrect password. Please try again.'; return;
+  }
 
   if (role === 'ca') {
     const dept    = document.getElementById('l-ca-dept').value;
@@ -1143,11 +1561,48 @@ function doLogin() {
   login(role);
 }
 
+function doRegister() {
+  const username = document.getElementById('r-username').value.trim();
+  const password = document.getElementById('r-password').value;
+  const confirm  = document.getElementById('r-confirm').value;
+  const errEl    = document.getElementById('register-error');
+
+  if (!username) { errEl.textContent = 'Please enter a username or register number.'; return; }
+  if (username.length < 3) { errEl.textContent = 'Username must be at least 3 characters.'; return; }
+  if (!password) { errEl.textContent = 'Please set a password.'; return; }
+  if (password.length < 4) { errEl.textContent = 'Password must be at least 4 characters.'; return; }
+  if (password !== confirm) { errEl.textContent = 'Passwords do not match.'; return; }
+
+  if (userExists(username)) {
+    errEl.textContent = 'This username is already registered. Please sign in.'; return;
+  }
+
+  saveUser(username, password);
+  errEl.style.color = 'var(--green)';
+  errEl.textContent = '✓ Account created! You can now sign in.';
+
+  // Auto-fill login and switch tab after a short pause
+  setTimeout(function() {
+    document.getElementById('l-username').value = username;
+    document.getElementById('r-username').value = '';
+    document.getElementById('r-password').value = '';
+    document.getElementById('r-confirm').value  = '';
+    errEl.textContent = '';
+    errEl.style.color = '';
+    switchAuthTab('login');
+    showToast('Account created! Please sign in.', 'success');
+  }, 1200);
+}
+
 // Allow pressing Enter in login fields
 document.addEventListener('DOMContentLoaded', () => {
   ['l-username','l-password','l-role'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  });
+  ['r-username','r-password','r-confirm'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); });
   });
 });
 
@@ -1188,6 +1643,12 @@ function logout() {
   const cd = document.getElementById('l-ca-dept'); if (cd) cd.value = '';
   const cs = document.getElementById('l-ca-section'); if (cs) cs.value = '';
   const cf = document.getElementById('ca-fields'); if (cf) cf.style.display = 'none';
+  // reset register form too
+  const ru = document.getElementById('r-username'); if (ru) ru.value = '';
+  const rp = document.getElementById('r-password'); if (rp) rp.value = '';
+  const rc = document.getElementById('r-confirm');  if (rc) rc.value = '';
+  const re = document.getElementById('register-error'); if (re) { re.textContent = ''; re.style.color = ''; }
+  switchAuthTab('login');
 }
 
 /* ═══════════════════════════════
@@ -1633,14 +2094,14 @@ function renderApprover(role, filterStatus, title, pipeStep) {
       const tBadge = r.teamId ? ` <span class="team-badge">👥 Team</span>` : '';
       return `
       <tr>
-        <td><span class="mono-sm">${r.id}</span></td>
-        <td><strong>${escHtml(r.name)}</strong>${tBadge}<br/><span class="mono-sm">${escHtml(r.roll)}</span></td>
-        <td><span class="mono-sm">${escHtml(r.dept)}</span><br/><span class="mono-sm">Sec: ${escHtml(r.section || '—')}</span></td>
-        <td>${escHtml(r.reason)}</td>
-        <td>${eventInfoHTML(r)}</td>
-        <td class="mono-sm">${fmtDate(r.eventDate || r.fromDate)}</td>
-        <td>${statusBadge(r.status)}</td>
-        <td>
+        <td data-label="OD ID"><span class="mono-sm">${r.id}</span></td>
+        <td data-label="Student"><strong>${escHtml(r.name)}</strong>${tBadge}<br/><span class="mono-sm">${escHtml(r.roll)}</span></td>
+        <td data-label="Dept/Sec"><span class="mono-sm">${escHtml(r.dept)}</span><br/><span class="mono-sm">Sec: ${escHtml(r.section || '—')}</span></td>
+        <td data-label="Reason">${escHtml(r.reason)}</td>
+        <td data-label="Event">${eventInfoHTML(r)}</td>
+        <td data-label="Date" class="mono-sm">${fmtDate(r.eventDate || r.fromDate)}</td>
+        <td data-label="Status">${statusBadge(r.status)}</td>
+        <td data-label="Action">
           <div class="action-row">
             <button class="btn-approve" onclick="${role === 'ca' ? `showParentConfirmModal('${r.id}')` : `approveReq('${r.id}','${role}')`}">✓ Approve</button>
             ${showReject ? `<button class="btn-reject" onclick="rejectReq('${r.id}')">✗ Reject</button>` : ''}
@@ -1666,13 +2127,13 @@ function renderApprover(role, filterStatus, title, pipeStep) {
       const tBadge = r.teamId ? ` <span class="team-badge">👥 Team</span>` : '';
       return `
       <tr>
-        <td><span class="mono-sm">${r.id}</span></td>
-        <td><strong>${escHtml(r.name)}</strong>${tBadge}<br/><span class="mono-sm">${escHtml(r.roll)}</span></td>
-        <td>${escHtml(r.dept)}<br/><span class="mono-sm">Sec: ${escHtml(r.section || '—')}</span></td>
-        <td>${escHtml(r.reason)}</td>
-        <td>${eventInfoHTML(r)}</td>
-        <td class="mono-sm">${fmtDate(r.eventDate || r.fromDate)}</td>
-        <td>${statusBadge(r.status)}</td>
+        <td data-label="OD ID"><span class="mono-sm">${r.id}</span></td>
+        <td data-label="Student"><strong>${escHtml(r.name)}</strong>${tBadge}<br/><span class="mono-sm">${escHtml(r.roll)}</span></td>
+        <td data-label="Dept/Sec">${escHtml(r.dept)}<br/><span class="mono-sm">Sec: ${escHtml(r.section || '—')}</span></td>
+        <td data-label="Reason">${escHtml(r.reason)}</td>
+        <td data-label="Event">${eventInfoHTML(r)}</td>
+        <td data-label="Date" class="mono-sm">${fmtDate(r.eventDate || r.fromDate)}</td>
+        <td data-label="Status">${statusBadge(r.status)}</td>
       </tr>`; }).join('');
 
   // Daily OD count (for RD and BC only — based on all pending requests they see)
@@ -1682,7 +2143,7 @@ function renderApprover(role, filterStatus, title, pipeStep) {
     ${pipelineHTML(pipeStep)}
     <div class="sec-head">
       <div class="sec-title">${title.split(' ').slice(0,-1).join(' ')} <span>${title.split(' ').slice(-1)}</span></div>
-      <div style="display:flex;align-items:center;gap:10px;">
+      <div class="sec-head-actions" style="display:flex;align-items:center;gap:10px;">
         <button class="btn-od-list" onclick="showODStudentsList('${role}')">
           📋 OD Students List
         </button>
