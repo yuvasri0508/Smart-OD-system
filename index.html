@@ -1200,7 +1200,7 @@
       <div class="login-form">
         <div class="login-field">
           <label>Username / Register No.</label>
-          <input id="l-username" type="text" placeholder="Enter your ID or username" autocomplete="username" />
+          <input id="l-username" type="text" placeholder="Enter your ID or username" autocomplete="username" oninput="onUsernameInput()" />
         </div>
         <div class="login-field">
           <label>Password</label>
@@ -1487,7 +1487,15 @@ const roleConfig = {
   bc:      { label: 'Batch Coordinator', badge: 'badge-bc', icon: '🗂️' },
 };
 
-/* ── User account store ── */
+/* ── Predefined users ── */
+const PREDEFINED_USERS = {
+  'student1': { password: '1234', role: 'student' },
+  'ca1':      { password: '1234', role: 'ca' },
+  'rnd1':     { password: '1234', role: 'rd' },
+  'bc1':      { password: '1234', role: 'bc' },
+};
+
+/* ── Keep saveUser/doRegister working for extra accounts ── */
 const USER_STORE_KEY = 'odflow_users';
 
 function getUsers() {
@@ -1528,37 +1536,79 @@ function toggleCAFields() {
   if (box) box.style.display = role === 'ca' ? 'flex' : 'none';
 }
 
+/* Auto-show CA fields when username matches ca1 */
+function onUsernameInput() {
+  const u   = (document.getElementById('l-username').value || '').trim().toLowerCase();
+  const box = document.getElementById('ca-fields');
+  if (!box) return;
+  const predefined = PREDEFINED_USERS[u];
+  if (predefined && predefined.role === 'ca') {
+    box.style.display = 'flex';
+  } else {
+    // only hide if role dropdown is also not set to ca
+    const roleEl = document.getElementById('l-role');
+    if (!roleEl || roleEl.value !== 'ca') box.style.display = 'none';
+  }
+}
+
 function doLogin() {
-  const username = document.getElementById('l-username').value.trim();
+  const username = document.getElementById('l-username').value.trim().toLowerCase();
   const password = document.getElementById('l-password').value;
-  const role     = document.getElementById('l-role').value;
   const errEl    = document.getElementById('login-error');
 
-  if (!username) { errEl.textContent = 'Please enter your username or register number.'; return; }
+  if (!username) { errEl.textContent = 'Please enter your username.'; return; }
   if (!password) { errEl.textContent = 'Please enter your password.'; return; }
-  if (!role)     { errEl.textContent = 'Please select a role.'; return; }
 
-  if (!userExists(username)) {
-    errEl.textContent = 'Account not found. Please register first.'; return;
-  }
-  if (!checkPassword(username, password)) {
-    errEl.textContent = 'Incorrect password. Please try again.'; return;
+  // 1. Check predefined users first
+  const predefined = PREDEFINED_USERS[username];
+  if (predefined && predefined.password === password) {
+    const role = predefined.role;
+    localStorage.setItem('odflow_session', JSON.stringify({ username, role }));
+
+    // CA needs dept+section — prompt via existing fields if visible
+    if (role === 'ca') {
+      const dept    = document.getElementById('l-ca-dept').value;
+      const section = document.getElementById('l-ca-section').value.trim();
+      if (!dept)    { errEl.textContent = 'Class Advisor: please select your department.'; return; }
+      if (!section) { errEl.textContent = 'Class Advisor: please enter your section.'; return; }
+      currentUserDept    = dept;
+      currentUserSection = section.toUpperCase();
+    } else {
+      currentUserDept    = '';
+      currentUserSection = '';
+    }
+
+    errEl.textContent = '';
+    login(role);
+    return;
   }
 
-  if (role === 'ca') {
-    const dept    = document.getElementById('l-ca-dept').value;
-    const section = document.getElementById('l-ca-section').value.trim();
-    if (!dept)    { errEl.textContent = 'Class Advisor: please select your department.'; return; }
-    if (!section) { errEl.textContent = 'Class Advisor: please enter your section.'; return; }
-    currentUserDept    = dept;
-    currentUserSection = section.toUpperCase();
-  } else {
-    currentUserDept    = '';
-    currentUserSection = '';
+  // 2. Fall back to registered accounts (Register tab)
+  if (userExists(username) && checkPassword(username, password)) {
+    // Registered users still need role selection
+    const role = document.getElementById('l-role').value;
+    if (!role) { errEl.textContent = 'Please select a role.'; return; }
+    localStorage.setItem('odflow_session', JSON.stringify({ username, role }));
+
+    if (role === 'ca') {
+      const dept    = document.getElementById('l-ca-dept').value;
+      const section = document.getElementById('l-ca-section').value.trim();
+      if (!dept)    { errEl.textContent = 'Class Advisor: please select your department.'; return; }
+      if (!section) { errEl.textContent = 'Class Advisor: please enter your section.'; return; }
+      currentUserDept    = dept;
+      currentUserSection = section.toUpperCase();
+    } else {
+      currentUserDept    = '';
+      currentUserSection = '';
+    }
+
+    errEl.textContent = '';
+    login(role);
+    return;
   }
 
-  errEl.textContent = '';
-  login(role);
+  // 3. Invalid
+  errEl.textContent = 'Invalid username or password.';
 }
 
 function doRegister() {
@@ -1596,6 +1646,20 @@ function doRegister() {
 
 // Allow pressing Enter in login fields
 document.addEventListener('DOMContentLoaded', () => {
+  // Restore session if still active
+  try {
+    const session = JSON.parse(localStorage.getItem('odflow_session'));
+    if (session && session.role) {
+      currentRole = session.role;
+      // CA needs dept+section stored to restore properly — skip auto-restore for CA
+      // (they will just log in again; simpler and safer)
+      if (session.role !== 'ca') {
+        document.getElementById('landing-screen').style.display = 'none';
+        login(session.role);
+      }
+    }
+  } catch(e) { /* no session */ }
+
   ['l-username','l-password','l-role'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
@@ -1633,6 +1697,7 @@ function logout() {
   currentRole = null;
   currentUserDept = '';
   currentUserSection = '';
+  localStorage.removeItem('odflow_session');
   document.getElementById('app').style.display = 'none';
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('landing-screen').style.display = 'flex';
